@@ -27,10 +27,6 @@ collections:
     output: false
   bibliography:
     output: false
-  # Disciplinas, minicursos e notas de aula. Sem página individual: a listagem
-  # em /teaching mostra tudo e aponta para os materiais.
-  teaching:
-    output: false
 
 defaults:
   - scope:

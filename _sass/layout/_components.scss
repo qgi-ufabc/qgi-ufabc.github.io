@@ -175,19 +175,43 @@
 
 .alumnus:last-child { border-bottom: 0; }
 
-.alumnus-name {
-    font-size: .95rem;
-    margin-right: auto;
+.alumnus-name { font-size: .95rem; }
+
+/* Para onde a pessoa foi, quando registrado em `now:`. */
+.alumnus-now {
+    font-size: .82rem;
+    color: var(--text-muted);
 }
 
+/* O azul da linha fica reservado ao nome da pessoa, que é o assunto da linha.
+   O destino é destacado por peso e contraste, não por cor — mesmo tratamento
+   com ou sem link, para as duas formas não parecerem coisas diferentes. */
+.alumnus-now a,
+.alumnus-where {
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.alumnus-now a:hover,
+.alumnus-now a:focus-visible {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+/* `margin-left: auto` no elemento da direita empurra os anos para a margem,
+   exista ou não o destino no meio — mais robusto que pôr `margin-right: auto`
+   no elemento anterior, que varia. */
 .alumnus-roles {
     font-size: .8rem;
     color: var(--text-faint);
     white-space: nowrap;
+    margin-left: auto;
 }
 
 @media screen and (max-width: 560px) {
-    .alumnus-roles { white-space: normal; }
+    .alumnus-roles { white-space: normal; margin-left: 0; }
+    .alumnus-now { flex-basis: 100%; }
 }
 
 /* ---------- Pesquisa ---------- */
@@ -256,137 +280,75 @@
 
 .backlink { margin-top: 3rem; font-size: .85rem; }
 
-/* ---------- Grade termo × ano ---------- */
+/* ---------- Nuvem de termos-chave ---------- */
 
-/* Ocupa a largura cheia, não a medida de leitura: são ~18 colunas de anos. */
 .kw { margin: 0 0 2.5rem; }
 
-.kw-scroll {
-    overflow-x: auto;
-    margin-bottom: 1.5rem;
-    /* Sombra sutil indicando que há mais conteúdo à direita, em telas estreitas */
-    background:
-        linear-gradient(to right, var(--bg) 30%, transparent),
-        linear-gradient(to left, var(--bg) 30%, transparent) 100% 0;
-    background-size: 3rem 100%, 3rem 100%;
-    background-repeat: no-repeat;
-    background-attachment: local, local;
+.kw-cloud {
+    margin-bottom: 1.25rem;
+    /* Reserva altura antes do layout do d3-cloud terminar, evitando o salto. */
+    min-height: 280px;
 }
 
-.kw-grid {
-    border-collapse: collapse;
-    font-size: .8rem;
-    margin: 0;
-    width: auto;
+.kw-svg { display: block; overflow: visible; }
+
+.kw-word {
+    fill: var(--accent);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    cursor: pointer;
+    transition: fill .15s ease, opacity .15s ease;
 }
 
-.kw-grid th,
-.kw-grid td {
-    border: 0;
+.kw-word:hover,
+.kw-word:focus-visible {
+    fill: var(--accent-hover);
+    opacity: 1 !important;
+}
+
+.kw-word:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.kw-word.is-active {
+    fill: var(--accent-hover);
+    opacity: 1 !important;
+}
+
+.kw-word.is-dimmed { opacity: .2 !important; }
+
+/* Lista textual: é o que aparece sem JavaScript. */
+.kw-fallback {
+    list-style: none;
+    margin: 0 0 1.25rem;
     padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    max-width: var(--measure);
 }
 
-.kw-corner {
-    text-align: left;
-    font-weight: 400;
-    color: var(--text-faint);
-    padding: 0 .75rem .4rem 0;
-    position: sticky;
-    left: 0;
-    background: var(--bg);
-    z-index: 1;
-}
-
-.kw-year {
-    font-weight: 400;
-    color: var(--text-faint);
-    font-size: .7rem;
-    padding: 0 0 .4rem;
-    width: 1.9rem;
-    min-width: 1.9rem;
-    text-align: center;
-}
-
-/* Anos na vertical: cabem 18 colunas sem esticar a tabela. */
-.kw-year span {
-    display: inline-block;
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-}
-
-.kw-name {
-    text-align: left;
-    font-weight: 400;
-    padding: 0 .75rem 0 0;
-    white-space: nowrap;
-    position: sticky;
-    left: 0;
-    background: var(--bg);
-    z-index: 1;
-}
+.kw-fallback[hidden] { display: none; }
 
 .kw-term {
     font: inherit;
     font-size: .82rem;
     color: var(--text-muted);
     background: none;
-    border: 0;
-    padding: .18rem 0;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: .25rem .7rem;
     cursor: pointer;
-    text-align: left;
-    border-bottom: 1px solid transparent;
+    transition: color .15s ease, border-color .15s ease;
 }
 
-.kw-term:hover { color: var(--accent); }
+.kw-term:hover { color: var(--accent); border-color: var(--accent); }
 
 .kw-term.is-active {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
-}
-
-.kw-cell {
-    width: 1.9rem;
-    min-width: 1.9rem;
-    height: 1.6rem;
-    text-align: center;
-    vertical-align: middle;
-}
-
-/* A opacidade cresce com o número de trabalhos naquele ano. */
-.kw-dot {
-    display: block;
-    width: 1.5rem;
-    height: 1.35rem;
-    margin: 0 auto;
-    border: 0;
-    border-radius: 3px;
-    cursor: pointer;
-    font: inherit;
-    font-size: .68rem;
-    line-height: 1.35rem;
-    color: transparent;
-    background-color: var(--accent);
-    opacity: calc(0.30 + 0.28 * var(--n, 1));
-    transition: opacity .15s ease, outline-color .15s ease;
-}
-
-.kw-dot:hover,
-.kw-dot.is-active {
-    opacity: 1;
     color: var(--bg);
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
+    background: var(--accent);
+    border-color: var(--accent);
 }
 
-.kw-dot.is-dimmed { opacity: .12; }
-
-.kw-total {
-    font-size: .72rem;
-    color: var(--text-faint);
-    text-align: right;
-    padding-left: .6rem;
-    min-width: 2rem;
-}
+.kw-count { opacity: .65; font-size: .92em; }
 
 .kw-status {
     margin: 0 0 1rem;
@@ -497,53 +459,6 @@
     position: absolute;
     left: 0;
     color: var(--text-faint);
-}
-
-/* ---------- Ensino ---------- */
-
-.teaching-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    max-width: var(--measure);
-}
-
-.teaching-item {
-    padding: 0 0 1.35rem;
-    margin-bottom: 1.35rem;
-    border-bottom: 1px solid var(--border);
-}
-
-.teaching-item:last-child { border-bottom: 0; margin-bottom: 0; }
-
-.teaching-title {
-    margin: 0 0 .3rem;
-    font-size: 1.03rem;
-    line-height: 1.35;
-}
-
-.teaching-meta {
-    margin: 0;
-    font-size: .85rem;
-    line-height: 1.55;
-    color: var(--text-muted);
-}
-
-.teaching-desc {
-    margin: .55rem 0 0;
-    font-size: .9rem;
-    color: var(--text-muted);
-    text-align: justify;
-    hyphens: auto;
-    text-indent: 0;
-}
-
-.teaching-materials {
-    margin: .6rem 0 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: .75rem;
-    font-size: .82rem;
 }
 
 /* ---------- Cabeçalho de seção ---------- */

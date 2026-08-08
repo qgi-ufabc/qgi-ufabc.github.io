@@ -17,6 +17,12 @@
 #   orcid,
 #   website
 #   blurb        uma ou duas frases; opcional, usado só para quem está no grupo
+#   now          para onde a pessoa foi depois de sair; só faz sentido em
+#                egressos, e é opcional:
+#                  now:
+#                    where: Universidade / empresa / instituto
+#                    role:  cargo, opcional  (ex.: Postdoctoral researcher)
+#                    url:   link, opcional   (vira link no nome do lugar)
 #
 # Campos de cada passagem, em `roles:`
 #   kind         pi | postdoc | phd | msc | undergrad   (rótulos em strings.yml)
@@ -69,7 +75,7 @@
       funding: FAPESP
     - kind: phd
       start: '2023-09'
-      funding: CAPES
+      funding: FAPESP
   blurb: >-
     Infrared behaviour of gravity: asymptotic symmetries, the Bondi–Metzner–Sachs
     group, memory effects, and their role in quantum field theory on curved
@@ -106,7 +112,7 @@
   roles:
     - kind: msc
       start: '2025'
-      funding: CNPq
+      funding: UFABC
   blurb: >-
     Asymptotic entropy bounds, quantum energy conditions, and their consequences
     for general relativity and quantum field theory in curved spacetimes.
@@ -117,7 +123,7 @@
   roles:
     - kind: msc
       start: '2026'
-      funding: CNPq
+      funding: CAPES
   blurb: >-
     Bottom-up approaches to quantum gravity and low-energy quantum gravitational
     effects, with interests in entanglement, gravitation, and cosmology.
@@ -128,7 +134,7 @@
   roles:
     - kind: msc
       start: '2026'
-      funding: CNPq
+      funding: CAPES
   blurb: >-
     Classical singularity theorems and their generalizations to regimes where
     quantum mechanics matters, with a focus on the quantum Bousso bound.
@@ -139,6 +145,7 @@
   roles:
     - kind: msc
       start: '2026'
+      funding: CAPES
   blurb: >-
     Gravitationally induced decoherence.
 
@@ -154,9 +161,29 @@
 
 # ───────────────────────────── egressos ────────────────────────────
 # Ordem: pela conclusão mais recente. Nada aqui precisa de blurb.
+#
+# Preencha `now:` quando souber para onde a pessoa foi — é a informação que
+# mais interessa a quem consulta uma lista de egressos. Sai como
+# "Now at <where> (<role>)"; sem `role`, só o lugar.
+
+- slug: portales-oliva
+  name: Felipe Ignacio Portales Oliva
+  orcid: 0000-0002-2593-3734
+  website: https://fportales.gitlab.io/
+  now:
+    where: IFT/UNESP
+    role: postdoc
+    url: https://www.ift.unesp.br/#!/en
+  roles:
+    - kind: phd
+      start: '2019-09'
+      end: '2024-05'
+      funding: FAPESP
 
 - slug: miqueleto
   name: João Lucas Miqueleto Reis
+  lattes: '7406813576663000'
+  orcid: '0000-0002-9887-3496'
   roles:
     - kind: msc
       start: '2015'
@@ -176,14 +203,6 @@
     - kind: phd
       start: '2019'
       end: '2023'
-      funding: FAPESP
-
-- slug: portales-oliva
-  name: Felipe Ignacio Portales Oliva
-  roles:
-    - kind: phd
-      start: '2015'
-      end: '2019'
       funding: FAPESP
 
 - slug: honorio

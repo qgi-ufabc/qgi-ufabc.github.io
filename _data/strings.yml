@@ -15,7 +15,6 @@ paths:
   members: /members/
   research: /research/
   publications: /research/publications/
-  teaching: /teaching/
   upcoming: /upcoming/
   past: /past/
   suggestions: /suggestions/
@@ -27,7 +26,6 @@ nav:
   research: Research
   branches: Branches
   publications: Publications
-  teaching: Teaching
   seminars: InfoGraviton
   upcoming: Upcoming
   past: Past
@@ -76,9 +74,6 @@ ui:
   website: Website
   presented_in: to be presented in
   advised_by: Advised by
-  no_teaching: Nothing listed yet.
-  courses: Courses and minicourses
-  lecture_notes: Lecture notes and materials
   # Seletor de tipo na página de publicações
   filter_all: All
   filter_articles: Articles
@@ -91,3 +86,4 @@ ui:
   alumni: Alumni
   since: since
   no_members: Nobody listed yet.
+  now_at: Now at

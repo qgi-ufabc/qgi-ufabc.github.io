@@ -214,8 +214,7 @@ inválido** — veja [Armadilhas conhecidas](#armadilhas-conhecidas).
 │   ├── member_status.html     deduz situação a partir das datas
 │   ├── alumnus_row.html       linha compacta de egresso
 │   ├── publication_list.html  publicações agrupadas por ano
-│   ├── teaching_list.html     disciplinas ou notas de aula (course/notes)
-│   ├── keyword_grid.html      grade termo × ano, com filtro por clique
+│   ├── keyword_grid.html      nuvem de termos (d3-cloud), com filtro
 │   ├── include_seminar.html   um item na lista de seminários
 │   ├── bibitem.html           uma referência bibliográfica formatada
 │   ├── source.html            formatação por tipo (artigo, livro, tese...)
@@ -238,10 +237,10 @@ inválido** — veja [Armadilhas conhecidas](#armadilhas-conhecidas).
 ├── _seminars/               ← COLEÇÃO: um arquivo por seminário (tem página)
 ├── _bibliography/           ← COLEÇÃO: referências (sem página própria)
 ├── _suggestions/            ← COLEÇÃO: leituras sugeridas (sem página própria)
-├── _teaching/               ← COLEÇÃO: disciplinas e notas de aula (idem)
 │
 ├── assets/
 │   ├── css/main.scss          ponto de entrada dos estilos
+│   ├── js/d3.layout.cloud.js  d3-cloud, cópia local (sem CDN)
 │   ├── fonts/                 .otf da Montserrat (legado)
 │   └── img/
 │       ├── banner-home.jpg    foto ao lado da apresentação na home
@@ -251,7 +250,6 @@ inválido** — veja [Armadilhas conhecidas](#armadilhas-conhecidas).
 ├── members/                 Members
 ├── research/                Research ▾  → Branches
 │   └── publications/          ↳ Publications (artigos e teses)
-├── teaching/                Teaching
 ├── upcoming/                InfoGraviton ▾ → Upcoming
 ├── past/                      ↳ Past
 ├── suggestions/               ↳ Suggestions
@@ -265,7 +263,7 @@ inválido** — veja [Armadilhas conhecidas](#armadilhas-conhecidas).
 Uma pasta com `index.html` dentro vira uma URL limpa: `members/index.html` é
 servido em `/members/`.
 
-O menu tem seis itens no topo: Home, Members, **Research▾**, Teaching,
+O menu tem cinco itens no topo: Home, Members, **Research▾**,
 **InfoGraviton▾** e How to Join. Os dois com seta são submenus — o primeiro
 reúne as linhas de pesquisa e a produção escrita do grupo (artigos e teses,
 juntos em Publicações); o segundo, a agenda e o arquivo do journal club. O rótulo do submenu não é uma página, apenas
@@ -442,11 +440,11 @@ Publicações. O agrupamento é por ano, decrescente; entradas com
 > Jekyll atribui `site.time` a documentos de coleção sem data, então o teste
 > nunca dá verdadeiro. O critério confiável é o `pubstate`.
 
-### A grade de termos × ano
+### A nuvem de termos-chave
 
-A página **Branches** termina com uma grade: cada linha é um termo-chave, cada
-coluna um ano, e a intensidade da célula indica quantos trabalhos daquele ano
-tocam o tema. Clicar num termo — ou numa célula — lista os trabalhos abaixo.
+A página **Branches** termina com uma nuvem de palavras: cada termo aparece com
+tamanho proporcional ao número de trabalhos que o usam. Clicar num termo lista
+os trabalhos abaixo; clicar de novo desfaz.
 
 Os termos vivem num **vocabulário fechado**, em `_data/keywords.yml`:
 
@@ -465,20 +463,48 @@ keywords:
 
 O vocabulário fechado existe por um motivo prático: se cada pessoa escrevesse a
 palavra-chave à mão, "black hole", "black holes" e "Black Holes" virariam três
-linhas distintas e a grade perderia o sentido. Para renomear um termo na tela,
+termos distintos e a nuvem perderia o sentido. Para renomear um termo na tela,
 mude só o `label`; o `id` é o que amarra as entradas.
 
-Um termo sem nenhum trabalho não gera linha, e uma publicação sem `keywords`
-simplesmente não aparece na grade — nada quebra nos dois casos.
+Um termo sem nenhum trabalho não entra na nuvem, e uma publicação sem
+`keywords` simplesmente não aparece — nada quebra nos dois casos.
 
-**Não usa D3.** Para ~30 trabalhos e ~18 anos, uma grade em CSS é mais leve,
-navegável por teclado e não acrescenta dependência externa. Sem JavaScript, a
-grade continua legível como tabela e a lista completa aparece embaixo.
+**Como está montado.** O Liquid não gera SVG: ele emite os dados num
+`<script type="application/json">` e o posicionamento fica com
+[d3-cloud](https://github.com/jasondavies/d3-cloud), o layout de Jason Davies —
+o mesmo do exemplo do Observable.
 
-> **Detalhe de Liquid que já causaria bug:** a contagem por ano é feita com um
-> laço explícito, e não com `where_exp: 'p', 'p.date contains y'`. No Liquid,
-> `date` é objeto e `contains` só opera sobre texto e listas — a comparação
-> falharia em silêncio e toda célula viria zerada.
+**O d3 não é carregado.** O build do d3-cloud já embute o `d3-dispatch` e não
+referencia o d3 em lugar nenhum; as poucas coisas que o d3 fazia aqui — máximo,
+escala e criação de elementos SVG — estão escritas à mão. Isso troca ~290 KB por
+**15 KB**, num arquivo só.
+
+O arquivo é **servido pelo próprio site**, em `assets/js/d3.layout.cloud.js`.
+Para atualizar:
+
+```bash
+npm pack d3-cloud@<versão>
+tar xzf d3-cloud-<versão>.tgz
+cp package/build/d3.layout.cloud.js assets/js/
+```
+
+Preserve o cabeçalho de comentário do arquivo, que registra versão, licença e
+esta instrução.
+
+Dois detalhes do comportamento:
+
+O tamanho segue uma escala de **raiz quadrada**, não linear — com contagens de 1
+a 10, a linear faria os termos raros sumirem. A faixa vai de 15px a 54px, e a
+opacidade também cresce com a frequência.
+
+Sem JavaScript aparece no lugar uma **lista de termos com as contagens**, que
+também é a rota de navegação por teclado. Ela existe sempre no HTML; o script a
+esconde depois de desenhar a nuvem. As palavras do SVG são focáveis e respondem
+a Enter e espaço.
+
+> **Nota histórica:** antes disso havia uma grade termo × ano, com uma coluna
+> por ano e intensidade por célula. Mostrava a evolução temporal melhor, mas
+> ficou grande demais para a página. O histórico do git preserva a versão.
 
 ### O seletor de tipo em Publicações
 
@@ -640,52 +666,6 @@ clonar o repositório pagaria esse custo para sempre.
 > `bibitem.html` → `source.html` — em vez de manter um segundo mecanismo em
 > paralelo. O histórico do git preserva a versão anterior.
 
-### Adicionar uma disciplina ou notas de aula
-
-A aba **Teaching** tem duas seções, e o campo `kind` decide em qual o
-item aparece: `course` para disciplinas e minicursos, `notes` para notas de aula
-e outros materiais. Crie um arquivo em `_teaching/`, com o nome no padrão
-`ANO-identificador.md`:
-
-```yaml
----
-kind: notes                  # course | notes
-
-title: Lectures on the Bondi–Metzner–Sachs group
-
-instructor:
-    - name: Níckolas de Aguiar Alves
-      orcid: 0000-0002-0309-735X     # ou lattes, website, inspire
-
-date: 2025-04-01             # usado para ordenar
-year: 2025                   # exibido, se não houver `term`
-term: 2025.1                 # opcional: quadrimestre/semestre, tem precedência
-
-level: Graduate              # opcional
-venue: Minicourse at the I São Paulo School on Gravitational Physics
-
-description: >-
-  Um parágrafo sobre o conteúdo.
-
-# Lista de links. Use para PDF, vídeo, repositório, página da disciplina.
-materials:
-    - title: arXiv 2504.12521
-      src: https://arxiv.org/abs/2504.12521
-
-# Alternativa a `materials`: um único link, aplicado ao próprio título.
-# src: https://...
----
-```
-
-Para **hospedar notas de aula no próprio site**, coloque o PDF em
-`assets/teaching/` e aponte `src` para `/assets/teaching/arquivo.pdf`. Vale o
-mesmo alerta das teses: arquivos grandes ficam no histórico do git para sempre,
-então prefira o arXiv ou um repositório institucional quando o material for
-volumoso.
-
-Seções sem nenhum item exibem "Nothing listed yet" em vez de ficarem vazias —
-a aba já funciona antes de haver conteúdo.
-
 ### Criar uma página nova
 
 1. Crie `nome/index.html` com front matter `layout: default`, `title:` e
@@ -815,22 +795,87 @@ workflow**.
 
 ### Sobre a URL
 
-O repositório se chama `infograviton.github.io`. Num usuário comum ele é
-servido em `<usuario>.github.io/infograviton.github.io/`, o que é feio e exige
-configurar `baseurl`. Numa **organização chamada `infograviton`**, o mesmo
-repositório é reconhecido como site de organização e servido na raiz limpa:
+O endereço de destino é:
 
 ```
-https://infograviton.github.io/
+https://qgi-ufabc.github.io/
 ```
 
-É para isso que o nome aponta. Ao transferir (**Settings → Transfer
-ownership**), lembre-se de que o GitHub redireciona os links do repositório,
-**mas não a URL antiga do Pages**, e de atualizar o remote local:
+**O nome da organização é a URL.** O GitHub serve na raiz limpa, sem sufixo de
+caminho, apenas o repositório chamado `<org>.github.io` dentro da organização
+`<org>`. Qualquer outro nome vira `qgi-ufabc.github.io/nome-do-repo/`, o que
+exigiria configurar `baseurl` e reescreveria todos os links do site. Por isso
+organização e repositório têm de se chamar a mesma coisa: `qgi-ufabc`.
+
+Nada no código depende do endereço: não há `url` nem `baseurl` no
+`_config.yml`, nenhum link absoluto, nenhuma tag canonical. Todo caminho passa
+pelo filtro `relative_url`. O site funciona igual em qualquer domínio, e é por
+isso que a mudança abaixo é só de configuração.
+
+### Passo a passo da mudança para a organização
+
+Ordem importa: renomeie **antes** de transferir, para não ficar com um
+repositório de nome errado dentro da organização.
+
+**1. Criar a organização.** github.com → menu do avatar → *Your organizations*
+→ *New organization* → plano **Free**. Nome: `qgi-ufabc` (é o que vira a URL).
+
+**2. Renomear o repositório.** No repositório atual, **Settings → General →
+Repository name** → `qgi-ufabc.github.io` → *Rename*. O remote antigo continua
+funcionando por redirecionamento, mas atualize assim mesmo (passo 6).
+
+**3. Transferir.** **Settings → General → Danger Zone → Transfer ownership** →
+escolha a organização → confirme digitando o nome do repositório.
+
+**4. Religar o Pages.** A transferência desliga o GitHub Pages. Vá em
+**Settings → Pages → Source** e escolha novamente **GitHub Actions**.
+
+**5. Recriar o portão de aprovação.** **Settings → Environments → github-pages
+→ Required reviewers** → marque a caixa, adicione a si mesmo → *Save protection
+rules*. Regras de environment não sobrevivem à transferência, e sem elas o site
+volta a publicar sozinho a cada push.
+
+**6. Atualizar o remote local.** No seu computador, dentro da pasta do projeto:
 
 ```bash
-git remote set-url origin https://github.com/infograviton/infograviton.github.io.git
+git remote set-url origin https://github.com/qgi-ufabc/qgi-ufabc.github.io.git
+git remote -v      # confere
+git push           # confirma que a autenticação continua funcionando
 ```
+
+**7. Publicar.** **Actions → Build e publicação no GitHub Pages → Run
+workflow**, aprove o deploy, e abra `https://qgi-ufabc.github.io/`.
+
+A primeira publicação num endereço novo pode levar alguns minutos e costuma
+mostrar 404 nesse meio-tempo. Se o 404 persistir depois de dez minutos, quase
+sempre é o passo 4 que não foi feito.
+
+### Duas coisas que a transferência não leva junto
+
+**A URL antiga do Pages não redireciona.** O GitHub redireciona links do
+*repositório* (`github.com/...`), mas o endereço publicado antigo simplesmente
+deixa de existir. Se você já divulgou o link em algum lugar, ele morre.
+
+**O repositório continua sendo um fork.** Ele nasceu como fork do repositório
+de um colega e chega na organização com o rótulo *forked from*, com issues e
+PRs ainda ligados à rede do original. Funciona normalmente — inclusive o Pages
+e o Actions. Se um dia incomodar, o caminho limpo é criar um repositório vazio
+na organização e dar push do histórico; você mantém todos os commits e perde só
+o vínculo.
+
+### Se um dia vier um domínio da UFABC
+
+O caminho é aditivo, sem retrabalho. O TI cria um registro DNS
+
+```
+qgi   CNAME   qgi-ufabc.github.io.
+```
+
+e você põe **Settings → Pages → Custom domain** → `qgi.ufabc.edu.br`, que cria
+um arquivo `CNAME` na raiz do repositório. Marque também *Enforce HTTPS*
+(aparece alguns minutos depois, quando o certificado é emitido). Aí sim o
+`qgi-ufabc.github.io` passa a redirecionar sozinho para o domínio novo — ao
+contrário do que acontece agora com o endereço antigo.
 
 ---
 

@@ -1,98 +1,69 @@
 {%- comment -%}
-Grade termo × ano da produção do grupo.
+Nuvem de palavras dos termos-chave da produção do grupo.
 
-Cada linha é um termo do vocabulário em _data/keywords.yml; cada coluna, um ano.
-A intensidade da célula indica quantos trabalhos daquele ano usam o termo.
-Clicar num termo — ou numa célula — lista os trabalhos correspondentes abaixo.
+O tamanho de cada termo é proporcional ao número de trabalhos que o usam.
+Clicar num termo lista os trabalhos correspondentes abaixo; clicar de novo
+desfaz.
 
-Sem JavaScript, a grade continua legível como tabela e a lista completa aparece
-embaixo: nenhum conteúdo depende do script para existir.
+Usa d3 + d3-cloud (o layout de Jason Davies, o mesmo do exemplo do Observable).
+São as duas únicas dependências de JavaScript do site.
 
-Não usa D3. Para ~30 trabalhos e ~18 anos, uma grade CSS é mais leve, acessível
-por teclado e não acrescenta dependência externa.
+Sem JavaScript, a lista de termos com as contagens aparece como texto e a lista
+completa de trabalhos fica visível abaixo — nenhum conteúdo depende do script.
 {%- endcomment -%}
 
 {%- assign pubs = site.bibliography | where_exp: 'p', 'p.group' | where_exp: 'p', 'p.date' -%}
 {%- assign vocab = site.data.keywords -%}
 
-{%- comment -%} Intervalo de anos coberto pelo acervo. {%- endcomment -%}
-{%- assign years = '' | split: '' -%}
-{%- for p in pubs -%}
-  {%- assign y = p.date | date: '%Y' -%}
-  {%- unless years contains y -%}{%- assign years = years | push: y -%}{%- endunless -%}
+{%- comment -%}
+  Ordena do termo mais frequente para o menos. O Liquid não ordena lista de
+  objetos por valor calculado, então monta-se uma lista de textos "TOTAL|id" —
+  com o total a três dígitos, para a ordem alfabética coincidir com a numérica.
+{%- endcomment -%}
+{%- assign rows = '' | split: '' -%}
+{%- for term in vocab -%}
+  {%- assign hits = pubs | where_exp: 'p', 'p.keywords contains term.id' -%}
+  {%- if hits.size > 0 -%}
+    {%- assign padded = hits.size | prepend: '000' | slice: -3, 3 -%}
+    {%- capture row -%}{{ padded }}|{{ term.id }}{%- endcapture -%}
+    {%- assign rows = rows | push: row -%}
+  {%- endif -%}
 {%- endfor -%}
-{%- assign years = years | sort -%}
+{%- assign rows = rows | sort | reverse -%}
 
 <div class="kw" id="kw">
-  <div class="kw-scroll">
-    <table class="kw-grid">
-      <caption class="sr-only">Number of works per keyword and year</caption>
-      <thead>
-        <tr>
-          <th scope="col" class="kw-corner">Keyword</th>
-          {%- for y in years %}
-          <th scope="col" class="kw-year"><span>{{ y }}</span></th>
-          {%- endfor %}
-          <th scope="col" class="kw-total">Total</th>
-        </tr>
-      </thead>
-      <tbody>
-        {%- comment -%}
-          Ordena as linhas do termo mais frequente para o menos. O Liquid não
-          ordena lista de objetos por valor calculado, então monta-se uma lista
-          de textos "TOTAL|id" — com o total preenchido a três dígitos, para a
-          ordenação alfabética coincidir com a numérica — e ordena-se essa.
-        {%- endcomment -%}
-        {%- assign rows = '' | split: '' -%}
-        {%- for term in vocab -%}
-          {%- assign hits = pubs | where_exp: 'p', 'p.keywords contains term.id' -%}
-          {%- if hits.size > 0 -%}
-            {%- assign padded = hits.size | prepend: '000' | slice: -3, 3 -%}
-            {%- capture row -%}{{ padded }}|{{ term.id }}{%- endcapture -%}
-            {%- assign rows = rows | push: row -%}
-          {%- endif -%}
-        {%- endfor -%}
-        {%- assign rows = rows | sort | reverse -%}
 
-        {%- for row in rows -%}
-          {%- assign parts = row | split: '|' -%}
-          {%- assign term = vocab | where: 'id', parts[1] | first -%}
-          {%- assign hits = pubs | where_exp: 'p', 'p.keywords contains term.id' -%}
-          {%- comment -%}
-            Os anos dos trabalhos deste termo, como texto. Contar assim, e não
-            com `where_exp` sobre `p.date`, porque no Liquid `date` é objeto e
-            `contains` só opera sobre texto e listas — a comparação silenciosa
-            devolveria zero em toda célula.
-          {%- endcomment -%}
-          {%- capture hit_years -%}
-            {%- for h in hits %}{{ h.date | date: '%Y' }} {% endfor -%}
-          {%- endcapture -%}
-          {%- assign hit_years = hit_years | split: ' ' %}
-        <tr>
-          <th scope="row" class="kw-name">
-            <button type="button" class="kw-term" data-term="{{ term.id }}"
-                    aria-pressed="false">{{ term.label }}</button>
-          </th>
-          {%- for y in years -%}
-            {%- assign n = 0 -%}
-            {%- for hy in hit_years -%}
-              {%- if hy == y -%}{%- assign n = n | plus: 1 -%}{%- endif -%}
-            {%- endfor %}
-          <td class="kw-cell">
-            {%- if n > 0 -%}
-            <button type="button" class="kw-dot" data-term="{{ term.id }}" data-year="{{ y }}"
-                    data-n="{{ n }}" style="--n: {{ n }}"
-                    title="{{ term.label }} · {{ y }} · {{ n }}"
-                    aria-label="{{ term.label }}, {{ y }}, {{ n }} works">{{ n }}</button>
-            {%- endif -%}
-          </td>
-          {%- endfor %}
-          <td class="kw-total">{{ hits.size }}</td>
-        </tr>
-        {%- endfor %}
-      </tbody>
-    </table>
-  </div>
+  {%- comment -%} Dados para o script, em vez de gerar SVG no Liquid. {%- endcomment -%}
+  <script type="application/json" id="kw-data">
+  [
+  {%- for row in rows -%}
+    {%- assign parts = row | split: '|' -%}
+    {%- assign term = vocab | where: 'id', parts[1] | first -%}
+    {%- assign n = parts[0] | times: 1 -%}
+    {"id":{{ term.id | jsonify }},"label":{{ term.label | jsonify }},"n":{{ n }}}
+    {%- unless forloop.last %},{% endunless %}
+  {%- endfor -%}
+  ]
+  </script>
+
+  <div class="kw-cloud" id="kw-cloud"></div>
+
+  {%- comment -%}
+    Lista textual: é o que aparece sem JavaScript e o que o script substitui
+    pela nuvem. Também é a rota acessível por teclado.
+  {%- endcomment -%}
+  <ul class="kw-fallback" id="kw-fallback">
+    {%- for row in rows -%}
+      {%- assign parts = row | split: '|' -%}
+      {%- assign term = vocab | where: 'id', parts[1] | first -%}
+      {%- assign n = parts[0] | times: 1 %}
+    <li>
+      <button type="button" class="kw-term" data-term="{{ term.id }}" aria-pressed="false">
+        {{ term.label }} <span class="kw-count">{{ n }}</span>
+      </button>
+    </li>
+    {%- endfor %}
+  </ul>
 
   <p class="kw-status" id="kw-status" hidden></p>
 
@@ -106,70 +77,151 @@ por teclado e não acrescenta dependência externa.
   </ul>
 </div>
 
-<script>
-  (function () {
+<script src="{{ '/assets/js/d3.layout.cloud.js' | relative_url }}" defer></script>
+<script defer>
+  window.addEventListener('DOMContentLoaded', function () {
     var root = document.getElementById('kw');
     if (!root) return;
 
-    var status  = document.getElementById('kw-status');
-    var items   = root.querySelectorAll('#kw-results > li');
-    var terms   = root.querySelectorAll('.kw-term');
-    var dots    = root.querySelectorAll('.kw-dot');
-    var labels  = {};
-    terms.forEach(function (b) { labels[b.dataset.term] = b.textContent.trim(); });
+    var host     = document.getElementById('kw-cloud');
+    var fallback = document.getElementById('kw-fallback');
+    var status   = document.getElementById('kw-status');
+    var items    = root.querySelectorAll('#kw-results > li');
+    var data     = JSON.parse(document.getElementById('kw-data').textContent);
 
-    var sel = { term: null, year: null };
+    var labels = {};
+    data.forEach(function (d) { labels[d.id] = d.label; });
+
+    var selected = null;
 
     function apply() {
       var shown = 0;
       items.forEach(function (li) {
-        var okT = !sel.term || (' ' + li.dataset.terms + ' ').indexOf(' ' + sel.term + ' ') !== -1;
-        var okY = !sel.year || li.dataset.year === sel.year;
-        var ok = okT && okY;
+        // Sem termo escolhido, a lista fica vazia: ela é a resposta a uma
+        // seleção, não um índice de tudo. (Esse índice é /research/publications.)
+        var ok = selected !== null &&
+          (' ' + li.dataset.terms + ' ').indexOf(' ' + selected + ' ') !== -1;
         li.hidden = !ok;
         if (ok) shown++;
       });
 
-      terms.forEach(function (b) {
-        var on = b.dataset.term === sel.term;
-        b.classList.toggle('is-active', on);
-        b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      });
-      dots.forEach(function (d) {
-        d.classList.toggle('is-active',
-          d.dataset.term === sel.term && (!sel.year || d.dataset.year === sel.year));
-        d.classList.toggle('is-dimmed', sel.term !== null && d.dataset.term !== sel.term);
+      root.querySelectorAll('[data-term]').forEach(function (el) {
+        var on = el.dataset.term === selected;
+        el.classList.toggle('is-active', on);
+        el.classList.toggle('is-dimmed', selected !== null && !on);
+        if (el.hasAttribute('aria-pressed')) {
+          el.setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
       });
 
-      if (status) {
-        if (sel.term) {
-          status.hidden = false;
-          status.innerHTML = '<strong>' + shown + '</strong> work' + (shown === 1 ? '' : 's') +
-            ' · ' + labels[sel.term] + (sel.year ? ' · ' + sel.year : '') +
-            ' — <button type="button" class="kw-clear">show all</button>';
-        } else {
-          status.hidden = true;
-        }
+      status.hidden = false;
+      if (selected) {
+        status.innerHTML = '<strong>' + shown + '</strong> work' + (shown === 1 ? '' : 's') +
+          ' · ' + labels[selected] +
+          ' — <button type="button" class="kw-clear">clear</button>';
+      } else {
+        status.innerHTML = 'Select a term above to list the corresponding works.';
       }
     }
 
-    function select(term, year) {
-      // Clicar de novo no mesmo termo desfaz a seleção.
-      if (sel.term === term && sel.year === year) { sel = { term: null, year: null }; }
-      else { sel = { term: term, year: year || null }; }
+    function select(id) {
+      selected = (selected === id) ? null : id;
       apply();
     }
 
-    terms.forEach(function (b) {
-      b.addEventListener('click', function () { select(b.dataset.term, null); });
-    });
-    dots.forEach(function (d) {
-      d.addEventListener('click', function () { select(d.dataset.term, d.dataset.year); });
+    // Botões da lista textual: é a rota de teclado e o que aparece sem a nuvem.
+    fallback.querySelectorAll('.kw-term').forEach(function (b) {
+      b.addEventListener('click', function () { select(b.dataset.term); });
     });
     root.addEventListener('click', function (e) {
-      if (e.target.classList.contains('kw-clear')) { sel = { term: null, year: null }; apply(); }
+      if (e.target.classList.contains('kw-clear')) { selected = null; apply(); }
     });
 
-    apply();
-  })();
+    // ---- nuvem ----------------------------------------------------------
+    // Só o d3-cloud é carregado: o build dele já embute o d3-dispatch e não
+    // usa o d3. As poucas coisas que o d3 fazia aqui — máximo, escala e
+    // criação de elementos — estão escritas à mão logo abaixo.
+    var cloudLayout = (window.d3 && d3.layout && d3.layout.cloud) || window.cloud;
+    if (!cloudLayout) return;   // script ausente: fica a lista textual
+
+    var NS = 'http://www.w3.org/2000/svg';
+    function el(name, attrs) {
+      var n = document.createElementNS(NS, name);
+      for (var k in attrs) n.setAttribute(k, attrs[k]);
+      return n;
+    }
+
+    var maxN = data.reduce(function (m, d) { return Math.max(m, d.n); }, 1);
+
+    // Escala de raiz quadrada: com contagens de 1 a 10, a linear faria os
+    // termos raros praticamente sumirem.
+    // ↓ Ajuste aqui o tamanho das palavras. MIN_PX é o termo de 1 trabalho,
+    //   MAX_PX o mais frequente; o resto é interpolado entre os dois.
+    var MIN_PX = 13, MAX_PX = 42;
+    function fontSize(n) {
+      if (maxN <= 1) return MAX_PX;
+      return MIN_PX + (MAX_PX - MIN_PX) * Math.sqrt((n - 1) / (maxN - 1));
+    }
+
+    function render() {
+      var width  = host.clientWidth || 720;
+      var height = Math.round(Math.min(Math.max(width * 0.52, 280), 460));
+
+      host.textContent = '';
+      var svg = el('svg', {
+        viewBox: '0 0 ' + width + ' ' + height,
+        width: '100%',
+        height: height,
+        class: 'kw-svg'
+      });
+      var g = el('g', { transform: 'translate(' + width / 2 + ',' + height / 2 + ')' });
+      svg.appendChild(g);
+      host.appendChild(svg);
+
+      cloudLayout()
+        .size([width, height])
+        .words(data.map(function (d) {
+          return { id: d.id, text: d.label, n: d.n, size: fontSize(d.n) };
+        }))
+        .padding(5)
+        .rotate(0)                       // todos na horizontal
+        .font('Inter, system-ui, sans-serif')
+        .fontSize(function (d) { return d.size; })
+        .spiral('archimedean')
+        .on('end', function (words) {
+          words.forEach(function (d) {
+            var t = el('text', {
+              class: 'kw-word',
+              'data-term': d.id,
+              'text-anchor': 'middle',
+              transform: 'translate(' + d.x + ',' + d.y + ')',
+              tabindex: 0,
+              role: 'button',
+              'aria-label': d.text + ', ' + d.n + ' work' + (d.n === 1 ? '' : 's')
+            });
+            t.style.fontSize = d.size + 'px';
+            // Termos mais frequentes ficam mais opacos.
+            t.style.opacity = 0.55 + 0.45 * (d.n / maxN);
+            t.textContent = d.text;
+            t.addEventListener('click', function () { select(d.id); });
+            t.addEventListener('keydown', function (e) {
+              if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(d.id); }
+            });
+            g.appendChild(t);
+          });
+          apply();
+        })
+        .start();
+
+      fallback.hidden = true;
+    }
+
+    render();
+
+    var timer;
+    window.addEventListener('resize', function () {
+      clearTimeout(timer);
+      timer = setTimeout(render, 250);
+    });
+  });
 </script>

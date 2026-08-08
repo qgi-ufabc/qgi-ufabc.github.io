@@ -1,6 +1,10 @@
 {%- comment -%}
-Linha de egresso: nome e as passagens pelo grupo, com os anos. Compacto de
-propósito — quem saiu continua registrado, sem ocupar o espaço de quem está.
+Linha de egresso: nome, para onde a pessoa foi, e as passagens pelo grupo com
+os anos. Compacto de propósito — quem saiu continua registrado, sem ocupar o
+espaço de quem está.
+
+O destino vem do campo opcional `now:` em _data/members.yml. Sem ele, a linha
+simplesmente não mostra nada — nada quebra.
 {%- endcomment -%}
 {%- assign m = include.member -%}
 {%- assign t = site.data.strings -%}
@@ -15,6 +19,23 @@ propósito — quem saiu continua registrado, sem ocupar o espaço de quem está
     {{ m.name }}
     {%- endif -%}
   </span>
+
+  {%- comment -%}
+    O lugar vem antes do cargo: "Now at" pede um lugar, e "Now at postdoc"
+    não fecha. O cargo entra entre parênteses, e some quando não houver.
+  {%- endcomment -%}
+  {%- if m.now %}
+  <span class="alumnus-now">
+    {{ t.ui.now_at }}
+    {% if m.now.url -%}
+    <a href="{{ m.now.url }}" target="_blank" rel="noopener">{{ m.now.where }}</a>
+    {%- else -%}
+    <span class="alumnus-where">{{ m.now.where }}</span>
+    {%- endif -%}
+    {%- if m.now.role %} ({{ m.now.role }}){% endif -%}
+  </span>
+  {%- endif %}
+
   <span class="alumnus-roles">
     {%- for r in m.roles -%}
     {%- unless forloop.first %} · {% endunless -%}
