@@ -1,0 +1,9 @@
+---
+name: Rafael César Silva
+lattes: '6548698366360912'
+roles:
+  - kind: msc
+    start: '2026'
+    funding: CAPES
+---
+Bottom-up approaches to quantum gravity and low-energy quantum gravitational effects, with interests in entanglement, gravitation, and cosmology.
