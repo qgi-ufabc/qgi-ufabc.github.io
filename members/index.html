@@ -22,7 +22,7 @@ title: Members
   {%- endfor %}
 </ul>
 
-{%- assign list_of_alumni = '' | split:'' -%} <!--we first find all the alumni, and figure out when they left the group-->
+{%- assign list_of_alumni = '' -%} <!--we first find all the alumni, and figure out when they left the group-->
 {%- for current_member in site.members -%}
   {%- assign current_member_is_active = false -%}
     {%- for current_role in current_member.roles -%}
@@ -42,30 +42,17 @@ title: Members
       {%- endif -%}
     {%- endfor -%}
     {%- assign current_sort_key = last_role.end | append: "|" | append: current_member.path -%}
-    {%- assign list_of_alumni = list_of_alumni | append: current_sort_key | append: "," -%} <!--create a tag with when each one left the group and the data about the alumni themselves-->
+    {%- assign list_of_alumni = list_of_alumni | append: current_sort_key | append: "," -%} <!--create a tag with when each one left the group and the data about the alumni themselves-->    
   {%- endunless -%}
-{%- endfor %}
+{%- endfor -%}
 
-
-{%- assign list_of_alumni = list_of_alumni | split:"," | sort | reverse -%} <!--most recent members on top-->
-{%- for alumnus in list_of_alumni -%}
-  {%- assign alumnus_data = alumnus | split: "|" -%}
-  {%- assign current_member = site.members | where:"path", alumnus_data[1] | first -%} <!--pick the member whose path matches the alumnus-->
-  {% include alumnus_row.html %}
-{%- endfor %}
+{%- assign list_of_alumni = list_of_alumni | split:"," | sort | reverse %} <!--most recent members on top-->
 
 <div class="section-head"><h2>Former</h2></div>
 <ul class="alumni-list">
-  {%- for current_member in site.members -%}
-    {%- assign current_member_is_active = false -%}
-      {%- for current_role in current_member.roles -%}
-        {%- if current_role.end == nil or current_role.end == '' -%}
-          {%- assign current_member_is_active = true -%}
-          {%- break -%}
-        {%- endif -%}
-      {%- endfor -%}
-    {%- unless current_member_is_active -%}
-      {% include alumnus_row.html %}
-    {%- endunless -%}
+  {%- for alumnus in list_of_alumni -%}
+    {%- assign alumnus_data = alumnus | split: "|" -%}
+    {%- assign current_member = site.members | where:"path", alumnus_data[1] | first -%} <!--pick the member whose path matches the alumnus-->
+    {% include alumnus_row.html %}
   {%- endfor %}
 </ul>
