@@ -27,7 +27,7 @@
     {%- for role in current_member.roles -%}
     {%- unless forloop.first %} · {% endunless -%}
     {{ t.degrees[role.type] }}
-    {{ role.start | slice: 0, 4 }}–{{ role.end | slice: 0, 4 }}
+    {{ role.start | date: "%Y" }}–{{ role.end | date: "%Y" }}
     {%- endfor -%}
   </span>
 </li>
