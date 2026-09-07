@@ -8,7 +8,7 @@ now:
   url: https://www.ift.unesp.br/#!/en
 roles:
   - type: phd
-    start: '2019-09'
-    end: '2024-05'
+    start: 2019-09-01
+    end: 2024-05-01
     funding: FAPESP
 ---

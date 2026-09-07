@@ -4,7 +4,7 @@ lattes: '8459917280924828'
 orcid: 0000-0002-4099-8878
 roles:
   - type: phd
-    start: '2022'
+    start: 2022-01-01
     institution: IFT/UNESP
     funding: FAPESP
 ---
