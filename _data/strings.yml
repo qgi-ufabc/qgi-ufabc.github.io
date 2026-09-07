@@ -46,13 +46,13 @@ degrees:
   postdoc: Postdoc
   phd: PhD
   msc: MSc
-  bsc: Undergraduate research
+  bsc: BSc
 
 # Níveis de tese, usados por _includes/source.html no type: thesis
 thesis:
-  phd: Doctoral thesis
-  masters: Master's dissertation
-  bsc: Undergraduate monograph
+  phd: PhD dissertation
+  masters: MSc thesis
+  bsc: BSc monograph
 
 # Estados de publicação, usados por _includes/pubstate.html
 pubstate:
