@@ -2,7 +2,7 @@
 name: Rafael César Silva
 lattes: '6548698366360912'
 roles:
-  - kind: msc
+  - type: msc
     start: '2026'
     funding: CAPES
 ---

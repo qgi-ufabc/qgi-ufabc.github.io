@@ -2,7 +2,7 @@
 name: Marcos Souza de Jesus
 lattes: '5005630151743565'
 roles:
-  - kind: msc
+  - type: msc
     start: '2025'
     funding: UFABC
 ---

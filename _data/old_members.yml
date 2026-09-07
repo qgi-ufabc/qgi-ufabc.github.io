@@ -25,7 +25,7 @@
 #                    url:   link, opcional   (vira link no nome do lugar)
 #
 # Campos de cada passagem, em `roles:`
-#   kind         pi | postdoc | phd | msc | undergrad   (rótulos em strings.yml)
+#   type         pi | postdoc | phd | msc | undergrad   (rótulos em strings.yml)
 #   start        'AAAA' ou 'AAAA-MM' — sempre entre aspas, é texto
 #   end          idem; a AUSÊNCIA de `end` é o que marca vínculo em curso
 #   institution  só quando difere da UFABC
@@ -41,7 +41,7 @@
   name: André G. S. Landulfo
   lattes: '2705752886744456'
   roles:
-    - kind: pi
+    - type: pi
       start: '2012'
   blurb: >-
     General relativity, quantum field theory in curved spacetimes, and quantum
@@ -55,7 +55,7 @@
   lattes: '4184415188926254'
   orcid: 0000-0001-7093-0287
   roles:
-    - kind: postdoc
+    - type: postdoc
       start: '2026'
       funding: FAPESP
   blurb: >-
@@ -69,11 +69,11 @@
   orcid: 0000-0002-0309-735X
   website: https://aguiaralves.com
   roles:
-    - kind: msc
+    - type: msc
       start: '2021-02'
       end: '2023-04'
       funding: FAPESP
-    - kind: phd
+    - type: phd
       start: '2023-09'
       funding: FAPESP
   blurb: >-
@@ -86,7 +86,7 @@
   lattes: '8459917280924828'
   orcid: 0000-0002-4099-8878
   roles:
-    - kind: phd
+    - type: phd
       start: '2022'
       institution: IFT/UNESP
       funding: FAPESP
@@ -99,7 +99,7 @@
   name: João Paulo Almeida de Paula
   lattes: '7247553962111836'
   roles:
-    - kind: phd
+    - type: phd
       start: '2024'
       funding: CAPES
   blurb: >-
@@ -110,7 +110,7 @@
   name: Marcos Souza de Jesus
   lattes: '5005630151743565'
   roles:
-    - kind: msc
+    - type: msc
       start: '2025'
       funding: UFABC
   blurb: >-
@@ -121,7 +121,7 @@
   name: Rafael César Silva
   lattes: '6548698366360912'
   roles:
-    - kind: msc
+    - type: msc
       start: '2026'
       funding: CAPES
   blurb: >-
@@ -132,7 +132,7 @@
   name: Pedro Henrique de Morais Mota
   lattes: '0734231175305779'
   roles:
-    - kind: msc
+    - type: msc
       start: '2026'
       funding: CAPES
   blurb: >-
@@ -143,7 +143,7 @@
 - slug: maqueara
   name: Felipe Perícole Maqueara
   roles:
-    - kind: msc
+    - type: msc
       start: '2026'
       funding: CAPES
   blurb: >-
@@ -152,7 +152,7 @@
 - slug: correr
   name: Carlos Henrique Correr da Silva
   roles:
-    - kind: undergrad
+    - type: bsc
       start: '2025'
       institution: IFUSP
       funding: FAPESP
@@ -175,7 +175,7 @@
     role: postdoc
     url: https://www.ift.unesp.br/#!/en
   roles:
-    - kind: phd
+    - type: phd
       start: '2019-09'
       end: '2024-05'
       funding: FAPESP
@@ -185,10 +185,10 @@
   lattes: '7406813576663000'
   orcid: '0000-0002-9887-3496'
   roles:
-    - kind: msc
+    - type: msc
       start: '2015'
       end: '2017'
-    - kind: phd
+    - type: phd
       start: '2018'
       end: '2023'
       funding: CAPES
@@ -196,11 +196,11 @@
 - slug: barcellos
   name: Ian Bernardes Barcellos
   roles:
-    - kind: msc
+    - type: msc
       start: '2016'
       end: '2018'
       funding: FAPESP
-    - kind: phd
+    - type: phd
       start: '2019'
       end: '2023'
       funding: FAPESP
@@ -208,7 +208,7 @@
 - slug: honorio
   name: Marcelo Honório
   roles:
-    - kind: msc
+    - type: msc
       start: '2015'
       end: '2017'
       funding: CNPq
@@ -216,7 +216,7 @@
 - slug: sanches
   name: Lucas Timotheo Sanches
   roles:
-    - kind: msc
+    - type: msc
       start: '2015'
       end: '2017'
       funding: CAPES
@@ -225,7 +225,7 @@
 - slug: yordaky
   name: Beatriz Liano de Araujo Yordaky
   roles:
-    - kind: undergrad
+    - type: bsc
       start: '2016'
       end: '2017'
       funding: CNPq
@@ -233,7 +233,7 @@
 - slug: penedo
   name: Emerson Penedo
   roles:
-    - kind: undergrad
+    - type: bsc
       start: '2013'
       end: '2014'
       funding: CNPq
@@ -241,7 +241,7 @@
 - slug: santiago
   name: Jéssica Santiago Silva
   roles:
-    - kind: msc
+    - type: msc
       start: '2011'
       end: '2013'
       funding: FAPESP
@@ -249,7 +249,7 @@
 - slug: marcori
   name: Oton Marcori
   roles:
-    - kind: msc
+    - type: msc
       start: '2011'
       end: '2013'
       funding: FAPESP
@@ -257,7 +257,7 @@
 - slug: garcia
   name: Mariano Cueva Moraes Garcia
   roles:
-    - kind: undergrad
+    - type: bsc
       start: '2012'
       end: '2013'
       funding: CAPES

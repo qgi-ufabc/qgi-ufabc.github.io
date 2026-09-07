@@ -2,7 +2,7 @@
 name: Pedro Henrique de Morais Mota
 lattes: '0734231175305779'
 roles:
-  - kind: msc
+  - type: msc
     start: '2026'
     funding: CAPES
 ---

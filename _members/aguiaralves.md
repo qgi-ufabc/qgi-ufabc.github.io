@@ -1,14 +1,16 @@
 ---
 name: Níckolas de Aguiar Alves
+initials: NAA
 lattes: '4933609438452718'
 orcid: '0000-0002-0309-735X'
 website: 'https://aguiaralves.com'
+inspire: '2663271'
 roles:
-  - kind: msc
+  - type: msc
     start: '2021-02'
     end: '2023-04'
     funding: FAPESP
-  - kind: phd
+  - type: phd
     start: '2023-09'
     funding: FAPESP
 ---

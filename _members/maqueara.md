@@ -1,7 +1,7 @@
 ---
 name: Felipe Perícole Maqueara
 roles:
-  - kind: msc
+  - type: msc
     start: '2026'
     funding: CAPES
 ---

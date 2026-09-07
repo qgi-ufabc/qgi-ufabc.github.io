@@ -4,7 +4,7 @@ Lista a produção escrita do grupo: entradas de _bibliography marcadas com
 decrescente. Trabalhos com `pubstate: inpreparation` vão para uma seção própria
 ao final.
 
-Cada item recebe `data-kind`, usado pelo seletor de tipo no topo da página:
+Cada item recebe `data-type`, usado pelo seletor de tipo no topo da página:
   article | phd | masters | undergrad  (teses usam o thesis_level)
 
 Nota: não se filtra por data ausente, porque o Jekyll atribui site.time a
@@ -55,8 +55,8 @@ documentos de coleção sem data — o critério confiável é o pubstate.
     <h2>{{ group.name }}</h2>
     <ul class="biblist">
       {%- for paper in group.items -%}
-      {%- assign kind = paper.thesis_level | default: paper.type %}
-      <li data-kind="{{ kind }}">{% include bibitem.html entry=paper %}</li>
+      {%- assign type = paper.thesis_level | default: paper.type %}
+      <li data-type="{{ type }}">{% include bibitem.html entry=paper %}</li>
       {%- endfor %}
     </ul>
   </section>
@@ -67,8 +67,8 @@ documentos de coleção sem data — o critério confiável é o pubstate.
     <h2>{{ t.pubstate.inpreparation }}</h2>
     <ul class="biblist">
       {%- for paper in wip -%}
-      {%- assign kind = paper.thesis_level | default: paper.type %}
-      <li data-kind="{{ kind }}">{% include bibitem.html entry=paper %}</li>
+      {%- assign type = paper.thesis_level | default: paper.type %}
+      <li data-type="{{ type }}">{% include bibitem.html entry=paper %}</li>
       {%- endfor %}
     </ul>
   </section>
@@ -92,12 +92,12 @@ documentos de coleção sem data — o critério confiável é o pubstate.
     var valid = {};
     chips.forEach(function (c) { valid[c.dataset.filter] = true; });
 
-    function apply(kind) {
-      if (!valid[kind]) kind = 'all';
+    function apply(type) {
+      if (!valid[type]) type = 'all';
       var shown = 0;
 
       items.forEach(function (li) {
-        var match = kind === 'all' || li.dataset.kind === kind;
+        var match = type === 'all' || li.dataset.type === type;
         li.hidden = !match;
         if (match) shown++;
       });
@@ -111,7 +111,7 @@ documentos de coleção sem data — o critério confiável é o pubstate.
       if (empty) empty.hidden = shown !== 0;
 
       chips.forEach(function (c) {
-        var on = c.dataset.filter === kind;
+        var on = c.dataset.filter === type;
         c.classList.toggle('is-active', on);
         c.setAttribute('aria-pressed', on ? 'true' : 'false');
       });

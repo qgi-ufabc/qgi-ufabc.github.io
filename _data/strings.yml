@@ -35,24 +35,24 @@ nav:
 # Rótulo por vínculo. `roles` descreve a pessoa; `degrees` é a forma curta
 # usada nos egressos, ao lado dos anos.
 roles:
-  pi: Principal investigator
-  postdoc: Postdoctoral researcher
-  phd: PhD student
-  msc: Master's student
-  undergrad: Undergraduate researcher
+  pi: PI
+  postdoc: Postdoc
+  phd: PhD candidate
+  msc: MSc candidate
+  bsc: BSc candidate
 
 degrees:
   pi: Coordination
   postdoc: Postdoc
   phd: PhD
   msc: MSc
-  undergrad: Undergraduate research
+  bsc: Undergraduate research
 
 # Níveis de tese, usados por _includes/source.html no type: thesis
 thesis:
   phd: Doctoral thesis
   masters: Master's dissertation
-  undergrad: Undergraduate monograph
+  bsc: Undergraduate monograph
 
 # Estados de publicação, usados por _includes/pubstate.html
 pubstate:

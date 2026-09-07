@@ -1,7 +1,7 @@
 ---
 name: Emerson Penedo
 roles:
-  - kind: undergrad
+  - type: bsc
     start: '2013'
     end: '2014'
     funding: CNPq

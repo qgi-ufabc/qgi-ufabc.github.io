@@ -23,6 +23,8 @@ city: Santo André, SP
 collections:
   seminars:
     output: true
+  members:
+    output: false
   suggestions:
     output: false
   bibliography:

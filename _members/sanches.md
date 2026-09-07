@@ -1,7 +1,7 @@
 ---
 name: Lucas Timotheo Sanches
 roles:
-  - kind: msc
+  - type: msc
     start: '2015'
     end: '2017'
     funding: CAPES

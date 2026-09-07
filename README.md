@@ -76,7 +76,7 @@ Guarda listas e pares chave-valor. É o que descreve **quem** são os membros,
 - slug: alves            # um item de lista começa com "- "
   name: Níckolas de Aguiar Alves
   roles:                 # indentação define o aninhamento
-    - kind: phd
+    - type: phd
       start: '2023-09'
 ```
 
@@ -511,7 +511,7 @@ a Enter e espaço.
 No topo da página há filtros — *All*, *Articles*, *Theses*, *Dissertations*,
 *Monographs* — que escondem e mostram itens sem recarregar a página. O tipo de
 cada item sai de `thesis_level` quando existe e de `type` caso contrário, e vira
-o atributo `data-kind` do `<li>`.
+o atributo `data-type` do `<li>`.
 
 Três detalhes do funcionamento:
 
@@ -528,7 +528,7 @@ O seletor **só aparece se houver JavaScript**: ele nasce com o atributo
 continua perfeitamente legível — nenhum conteúdo depende do script para existir.
 
 Para acrescentar um tipo, ponha o botão em `_includes/publication_list.html` com
-`data-filter` igual ao valor que aparecerá em `data-kind`, e o rótulo em
+`data-filter` igual ao valor que aparecerá em `data-type`, e o rótulo em
 `_data/strings.yml` sob `ui:`.
 
 ### Membros: um nome nunca é apagado
@@ -547,11 +547,11 @@ hoje, há quanto tempo, quando defendeu, e em que ordem as coisas aconteceram.
   orcid: 0000-0002-0309-735X
   website: https://aguiaralves.com
   roles:
-    - kind: msc
+    - type: msc
       start: '2021-02'
       end: '2023-04'
       funding: FAPESP
-    - kind: phd            # sem `end`: vínculo em curso
+    - type: phd            # sem `end`: vínculo em curso
       start: '2023-09'
       funding: CAPES
   blurb: Uma ou duas frases sobre a pesquisa.
@@ -573,7 +573,7 @@ Nada precisa ser recalculado à mão quando o tempo passa. A lógica está em
 `_includes/member_status.html`, que não imprime nada — só define variáveis que
 o cartão e a linha de egresso consomem.
 
-**Campos.** `kind` aceita `pi`, `postdoc`, `phd`, `msc` e `undergrad`, com
+**Campos.** `type` aceita `pi`, `postdoc`, `phd`, `msc` e `undergrad`, com
 rótulos em `_data/strings.yml` (`roles:` para a forma longa, `degrees:` para a
 curta usada nos egressos). `start` e `end` são **texto entre aspas**, no
 formato `'AAAA'` ou `'AAAA-MM'` — sem aspas o YAML converteria em data e o

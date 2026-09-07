@@ -4,7 +4,7 @@ lattes: '2705752886744456'
 orcid: '0000-0002-3717-4966'
 inspire: '1071404'
 roles:
-  - kind: pi
+  - type: pi
     start: '2012'
 ---
 General relativity, quantum field theory in curved spacetimes, and quantum information at its interface with relativity.

@@ -7,7 +7,7 @@ now:
   role: postdoc
   url: https://www.ift.unesp.br/#!/en
 roles:
-  - kind: phd
+  - type: phd
     start: '2019-09'
     end: '2024-05'
     funding: FAPESP

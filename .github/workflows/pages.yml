@@ -96,7 +96,7 @@ jobs:
             echo "|:--|--:|"
             echo "| Páginas HTML | $(find _site -name '*.html' | wc -l) |"
             echo "| Seminários | $(find _site -path '*seminars*' -name '*.html' | wc -l) |"
-            echo "| Publicações do grupo | $(grep -c '<li data-kind=' _site/research/publications/index.html 2>/dev/null || echo '—') |"
+            echo "| Publicações do grupo | $(grep -c '<li data-type=' _site/research/publications/index.html 2>/dev/null || echo '—') |"
             echo "| Membros listados | $(grep -c 'class=\"member\"' _site/members/index.html 2>/dev/null || echo '—') |"
             echo "| Tamanho | $(du -sh _site | cut -f1) |"
             echo "| Verificação de links | ${{ steps.proofer.outcome }} |"

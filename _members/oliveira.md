@@ -3,7 +3,7 @@ name: Eduardo Amâncio Barbosa Oliveira
 lattes: '8459917280924828'
 orcid: 0000-0002-4099-8878
 roles:
-  - kind: phd
+  - type: phd
     start: '2022'
     institution: IFT/UNESP
     funding: FAPESP

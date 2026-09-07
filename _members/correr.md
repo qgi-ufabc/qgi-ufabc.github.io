@@ -1,7 +1,7 @@
 ---
 name: Carlos Henrique Correr da Silva
 roles:
-  - kind: undergrad
+  - type: bsc
     start: '2025'
     institution: IFUSP
     funding: FAPESP

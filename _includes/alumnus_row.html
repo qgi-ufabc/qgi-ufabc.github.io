@@ -1,47 +1,33 @@
-{%- comment -%}
-Linha de egresso: nome, para onde a pessoa foi, e as passagens pelo grupo com
-os anos. Compacto de propósito — quem saiu continua registrado, sem ocupar o
-espaço de quem está.
-
-O destino vem do campo opcional `now:` em _data/members.yml. Sem ele, a linha
-simplesmente não mostra nada — nada quebra.
-{%- endcomment -%}
-{%- assign m = include.member -%}
 {%- assign t = site.data.strings -%}
 
 <li class="alumnus">
   <span class="alumnus-name">
-    {%- if m.website -%}
-    <a href="{{ m.website }}" target="_blank" rel="noopener">{{ m.name }}</a>
-    {%- elsif m.lattes -%}
-    <a href="https://lattes.cnpq.br/{{ m.lattes }}" target="_blank" rel="noopener">{{ m.name }}</a>
+    {%- if current_member.website -%}
+      <a href="{{ current_member.website }}" target="_blank" rel="noopener">{{ current_member.name }}</a>
+    {%- elsif current_member.lattes -%}
+      <a href="https://lattes.cnpq.br/{{ current_member.lattes }}" target="_blank" rel="noopener">{{ current_member.name }}</a>
     {%- else -%}
-    {{ m.name }}
+      {{ current_member.name }}
     {%- endif -%}
   </span>
 
-  {%- comment -%}
-    O lugar vem antes do cargo: "Now at" pede um lugar, e "Now at postdoc"
-    não fecha. O cargo entra entre parênteses, e some quando não houver.
-  {%- endcomment -%}
-  {%- if m.now %}
+  {%- if current_member.now %}
   <span class="alumnus-now">
-    {{ t.ui.now_at }}
-    {% if m.now.url -%}
-    <a href="{{ m.now.url }}" target="_blank" rel="noopener">{{ m.now.where }}</a>
+    Now at 
+    {% if current_member.now.url -%}
+    <a href="{{ current_member.now.url }}" target="_blank" rel="noopener">{{ current_member.now.where }}</a>
     {%- else -%}
-    <span class="alumnus-where">{{ m.now.where }}</span>
+    <span class="alumnus-where">{{ current_member.now.where }}</span>
     {%- endif -%}
-    {%- if m.now.role %} ({{ m.now.role }}){% endif -%}
+    {%- if current_member.now.role %} ({{ current_member.now.role }}){% endif -%}
   </span>
   {%- endif %}
 
   <span class="alumnus-roles">
-    {%- for r in m.roles -%}
+    {%- for role in current_member.roles -%}
     {%- unless forloop.first %} · {% endunless -%}
-    {{ t.degrees[r.kind] }}
-    {{ r.start | slice: 0, 4 }}–{{ r.end | slice: 0, 4 }}
-    {%- if r.note %} ({{ r.note }}){% endif -%}
+    {{ t.degrees[role.type] }}
+    {{ role.start | slice: 0, 4 }}–{{ role.end | slice: 0, 4 }}
     {%- endfor -%}
   </span>
 </li>
