@@ -1,31 +1,13 @@
-{%- comment -%}
-Nuvem de palavras dos termos-chave da produção do grupo.
-
-O tamanho de cada termo é proporcional ao número de trabalhos que o usam.
-Clicar num termo lista os trabalhos correspondentes abaixo; clicar de novo
-desfaz.
-
-Usa d3 + d3-cloud (o layout de Jason Davies, o mesmo do exemplo do Observable).
-São as duas únicas dependências de JavaScript do site.
-
-Sem JavaScript, a lista de termos com as contagens aparece como texto e a lista
-completa de trabalhos fica visível abaixo — nenhum conteúdo depende do script.
-{%- endcomment -%}
-
 {%- assign pubs = site.bibliography | where_exp: 'p', 'p.group' | where_exp: 'p', 'p.date' -%}
 {%- assign vocab = site.data.keywords -%}
 
-{%- comment -%}
-  Ordena do termo mais frequente para o menos. O Liquid não ordena lista de
-  objetos por valor calculado, então monta-se uma lista de textos "TOTAL|id" —
-  com o total a três dígitos, para a ordem alfabética coincidir com a numérica.
-{%- endcomment -%}
+{%- comment -%} Lista de textos "total|id", para ordenar dos termos mais usados aos menos usados. {%- endcomment -%}
 {%- assign rows = '' | split: '' -%}
 {%- for term in vocab -%}
   {%- assign hits = pubs | where_exp: 'p', 'p.keywords contains term.id' -%}
   {%- if hits.size > 0 -%}
     {%- assign padded = hits.size | prepend: '000' | slice: -3, 3 -%}
-    {%- capture row -%}{{ padded }}|{{ term.id }}{%- endcapture -%}
+    {%- assign row = padded | append: "|" | append: term.id -%}
     {%- assign rows = rows | push: row -%}
   {%- endif -%}
 {%- endfor -%}
@@ -33,7 +15,6 @@ completa de trabalhos fica visível abaixo — nenhum conteúdo depende do scrip
 
 <div class="kw" id="kw">
 
-  {%- comment -%} Dados para o script, em vez de gerar SVG no Liquid. {%- endcomment -%}
   <script type="application/json" id="kw-data">
   [
   {%- for row in rows -%}
@@ -48,10 +29,7 @@ completa de trabalhos fica visível abaixo — nenhum conteúdo depende do scrip
 
   <div class="kw-cloud" id="kw-cloud"></div>
 
-  {%- comment -%}
-    Lista textual: é o que aparece sem JavaScript e o que o script substitui
-    pela nuvem. Também é a rota acessível por teclado.
-  {%- endcomment -%}
+  {%- comment -%} Lista simples, exibida quando a nuvem não carrega. {%- endcomment -%}
   <ul class="kw-fallback" id="kw-fallback">
     {%- for row in rows -%}
       {%- assign parts = row | split: '|' -%}
@@ -77,7 +55,6 @@ completa de trabalhos fica visível abaixo — nenhum conteúdo depende do scrip
   </ul>
 </div>
 
-<script src="{{ '/assets/js/d3.layout.cloud.js' | relative_url }}" defer></script>
 <script defer>
   window.addEventListener('DOMContentLoaded', function () {
     var root = document.getElementById('kw');
@@ -97,8 +74,6 @@ completa de trabalhos fica visível abaixo — nenhum conteúdo depende do scrip
     function apply() {
       var shown = 0;
       items.forEach(function (li) {
-        // Sem termo escolhido, a lista fica vazia: ela é a resposta a uma
-        // seleção, não um índice de tudo. (Esse índice é /research/publications.)
         var ok = selected !== null &&
           (' ' + li.dataset.terms + ' ').indexOf(' ' + selected + ' ') !== -1;
         li.hidden = !ok;
@@ -129,20 +104,12 @@ completa de trabalhos fica visível abaixo — nenhum conteúdo depende do scrip
       apply();
     }
 
-    // Botões da lista textual: é a rota de teclado e o que aparece sem a nuvem.
     fallback.querySelectorAll('.kw-term').forEach(function (b) {
       b.addEventListener('click', function () { select(b.dataset.term); });
     });
     root.addEventListener('click', function (e) {
       if (e.target.classList.contains('kw-clear')) { selected = null; apply(); }
     });
-
-    // ---- nuvem ----------------------------------------------------------
-    // Só o d3-cloud é carregado: o build dele já embute o d3-dispatch e não
-    // usa o d3. As poucas coisas que o d3 fazia aqui — máximo, escala e
-    // criação de elementos — estão escritas à mão logo abaixo.
-    var cloudLayout = (window.d3 && d3.layout && d3.layout.cloud) || window.cloud;
-    if (!cloudLayout) return;   // script ausente: fica a lista textual
 
     var NS = 'http://www.w3.org/2000/svg';
     function el(name, attrs) {
@@ -153,75 +120,107 @@ completa de trabalhos fica visível abaixo — nenhum conteúdo depende do scrip
 
     var maxN = data.reduce(function (m, d) { return Math.max(m, d.n); }, 1);
 
-    // Escala de raiz quadrada: com contagens de 1 a 10, a linear faria os
-    // termos raros praticamente sumirem.
-    // ↓ Ajuste aqui o tamanho das palavras. MIN_PX é o termo de 1 trabalho,
-    //   MAX_PX o mais frequente; o resto é interpolado entre os dois.
-    var MIN_PX = 13, MAX_PX = 42;
-    function fontSize(n) {
-      if (maxN <= 1) return MAX_PX;
-      return MIN_PX + (MAX_PX - MIN_PX) * Math.sqrt((n - 1) / (maxN - 1));
+    // Tamanho das palavras e espaço mínimo entre elas, em pixels.
+    var MIN_PX = 13, MAX_PX = 42, GAP = 5;
+    function fontSize(n, max) {
+      if (maxN <= 1) return max;
+      return MIN_PX + (max - MIN_PX) * Math.sqrt((n - 1) / (maxN - 1));
+    }
+
+    function makeWord(d) {
+      var t = el('text', {
+        class: 'kw-word',
+        'data-term': d.id,
+        'text-anchor': 'middle',
+        tabindex: 0,
+        role: 'button',
+        'aria-label': d.label + ', ' + d.n + ' work' + (d.n === 1 ? '' : 's')
+      });
+      t.style.opacity = 0.55 + 0.45 * (d.n / maxN);
+      t.textContent = d.label;
+      t.addEventListener('click', function () { select(d.id); });
+      t.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(d.id); }
+      });
+      return t;
+    }
+
+    // Procura, em espiral a partir do centro, o primeiro lugar livre para uma
+    // palavra de largura w e altura h. 'placed' são os retângulos já ocupados.
+    function findPlace(w, h, width, placed) {
+      var limit   = Math.max(0, (width - w) / 2);
+      var stretch = Math.max(1, width / 400);
+      for (var a = 0; ; a += 0.1) {
+        var r = 1.2 * a;
+        var x = Math.max(-limit, Math.min(limit, r * stretch * Math.cos(a)));
+        var y = r * Math.sin(a);
+        var free = placed.every(function (p) {
+          return Math.abs(p.x - x) >= (p.w + w) / 2 + GAP ||
+                 Math.abs(p.y - y) >= (p.h + h) / 2 + GAP;
+        });
+        if (free) return { x: x, y: y, w: w, h: h };
+      }
     }
 
     function render() {
-      var width  = host.clientWidth || 720;
-      var height = Math.round(Math.min(Math.max(width * 0.52, 280), 460));
-
+      var width = host.clientWidth || 720;
+      var max   = Math.min(MAX_PX, Math.max(26, width * 0.075));
+      var svg   = el('svg', { width: '100%', class: 'kw-svg' });
       host.textContent = '';
-      var svg = el('svg', {
-        viewBox: '0 0 ' + width + ' ' + height,
-        width: '100%',
-        height: height,
-        class: 'kw-svg'
-      });
-      var g = el('g', { transform: 'translate(' + width / 2 + ',' + height / 2 + ')' });
-      svg.appendChild(g);
       host.appendChild(svg);
 
-      cloudLayout()
-        .size([width, height])
-        .words(data.map(function (d) {
-          return { id: d.id, text: d.label, n: d.n, size: fontSize(d.n) };
-        }))
-        .padding(5)
-        .rotate(0)                       // todos na horizontal
-        .font('Inter, system-ui, sans-serif')
-        .fontSize(function (d) { return d.size; })
-        .spiral('archimedean')
-        .on('end', function (words) {
-          words.forEach(function (d) {
-            var t = el('text', {
-              class: 'kw-word',
-              'data-term': d.id,
-              'text-anchor': 'middle',
-              transform: 'translate(' + d.x + ',' + d.y + ')',
-              tabindex: 0,
-              role: 'button',
-              'aria-label': d.text + ', ' + d.n + ' work' + (d.n === 1 ? '' : 's')
-            });
-            t.style.fontSize = d.size + 'px';
-            // Termos mais frequentes ficam mais opacos.
-            t.style.opacity = 0.55 + 0.45 * (d.n / maxN);
-            t.textContent = d.text;
-            t.addEventListener('click', function () { select(d.id); });
-            t.addEventListener('keydown', function (e) {
-              if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(d.id); }
-            });
-            g.appendChild(t);
-          });
-          apply();
-        })
-        .start();
+      var placed = [], top = 0, bottom = 0;
+      data.forEach(function (d) {
+        var t = makeWord(d);
+        svg.appendChild(t);
 
-      fallback.hidden = true;
+        // Mede a palavra já desenhada, com a fonte real, e a reduz se não couber.
+        var size = fontSize(d.n, max);
+        t.style.fontSize = size + 'px';
+        var w = t.getComputedTextLength();
+        if (w > width) {
+          size *= width / w * 0.98;
+          t.style.fontSize = size + 'px';
+          w = t.getComputedTextLength();
+        }
+
+        var p = findPlace(w, size, width, placed);
+        placed.push(p);
+        t.setAttribute('transform', 'translate(' + p.x + ',' + (p.y + size * 0.27) + ')');
+        top    = Math.min(top, p.y - p.h / 2);
+        bottom = Math.max(bottom, p.y + p.h / 2);
+      });
+
+      // A altura acompanha o conteúdo, para que nenhuma palavra fique de fora.
+      var height = Math.ceil(bottom - top) + 2 * GAP;
+      svg.setAttribute('height', height);
+      svg.setAttribute('viewBox', [-width / 2, top - GAP, width, height].join(' '));
+      apply();
     }
 
-    render();
+    fallback.hidden = true;
 
+    // As palavras só podem ser medidas depois que a fonte do site carrega. Se ela
+    // demorar, desenha com a fonte reserva e redesenha quando a definitiva chegar.
+    if (document.fonts && document.fonts.load) {
+      var wait  = setTimeout(render, 1500);
+      var ready = function () { clearTimeout(wait); render(); };
+      document.fonts.load('500 16px Inter').then(ready, ready);
+    } else {
+      render();
+    }
+
+    // No celular, a barra do navegador some e reaparece durante a rolagem e
+    // dispara 'resize' mudando só a altura. Redesenha apenas se a largura mudar.
     var timer;
+    var drawnWidth = host.clientWidth;
     window.addEventListener('resize', function () {
       clearTimeout(timer);
-      timer = setTimeout(render, 250);
+      timer = setTimeout(function () {
+        if (host.clientWidth === drawnWidth) return;
+        drawnWidth = host.clientWidth;
+        render();
+      }, 250);
     });
   });
 </script>
