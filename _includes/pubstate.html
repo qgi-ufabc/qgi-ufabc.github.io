@@ -1,6 +1,2 @@
-{%- comment -%}
-Estado da publicação. Os rótulos vêm de _data/strings.yml → pubstate, e não
-fixos aqui, para ficarem num só lugar.
-{%- endcomment -%}
 {%- assign t = site.data.strings -%}
 {{- t.pubstate[include.pubstate] -}}

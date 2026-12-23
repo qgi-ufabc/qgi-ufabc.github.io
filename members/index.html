@@ -2,57 +2,45 @@
 layout: default
 title: Members
 ---
-{%- assign t = site.data.strings -%}
+{%- comment -%} Quem tem um vínculo sem data de saída (`end`) é membro atual; os demais são ex-membros. {%- endcomment -%}
 
 <div class="section-head"><h2>Current</h2></div>
 <ul class="member-list">
   {%- assign categories = "pi,postdoc,phd,msc,bsc" | split: "," -%}
-  {%- for category in categories -%} <!--the loop over categories ensures that PI comes first, then postdoc, then phd, etc-->
-    {%- for current_member in site.members -%}
-      {%- assign current_member_is_active = false -%}
-      {%- for current_role in current_member.roles -%}
-        {%- if current_role.type == category -%}
-          {%- if current_role.end == nil or current_role.end == '' -%}
-            {% include member_card.html %}
-            {%- break -%}
-          {%- endif -%}
+  {%- for category in categories -%}
+    {%- for member in site.members -%}
+      {%- for role in member.roles -%}
+        {%- if role.type == category and role.end == nil -%}
+          {% include member_card.html member=member role=role %}
+          {%- break -%}
         {%- endif -%}
       {%- endfor -%}
     {%- endfor %}
   {%- endfor %}
 </ul>
 
-{%- assign list_of_alumni = '' -%} <!--we first find all the alumni, and figure out when they left the group-->
-{%- for current_member in site.members -%}
-  {%- assign current_member_is_active = false -%}
-    {%- for current_role in current_member.roles -%}
-      {%- if current_role.end == nil or current_role.end == '' -%}
-        {%- assign current_member_is_active = true -%}
-        {%- break -%}
-      {%- endif -%}
-    {%- endfor -%}
-  {%- unless current_member_is_active -%}
-    {%- for current_role in current_member.roles -%}
-      {%- if forloop.first -%}
-        {%- assign last_role = current_role -%}
-      {%- else -%}
-        {%- if current_role.end > last_role.end -%}
-          {%- assign last_role = current_role -%}
-        {%- endif -%}
-      {%- endif -%}
-    {%- endfor -%}
-    {%- assign current_sort_key = last_role.end | append: "|" | append: current_member.path -%}
-    {%- assign list_of_alumni = list_of_alumni | append: current_sort_key | append: "," -%} <!--create a tag with when each one left the group and the data about the alumni themselves-->    
+{%- comment -%} Monta uma lista de textos "data de saída|arquivo", para ordenar pela saída mais recente. {%- endcomment -%}
+{%- assign alumni = "" | split: "" -%}
+{%- for member in site.members -%}
+  {%- assign active = false -%}
+  {%- assign last_end = "" -%}
+  {%- for role in member.roles -%}
+    {%- assign end = role.end | append: "" -%}
+    {%- if end == "" -%}{%- assign active = true -%}{%- endif -%}
+    {%- if end > last_end -%}{%- assign last_end = end -%}{%- endif -%}
+  {%- endfor -%}
+  {%- unless active -%}
+    {%- assign key = last_end | append: "|" | append: member.path -%}
+    {%- assign alumni = alumni | push: key -%}
   {%- endunless -%}
 {%- endfor -%}
-
-{%- assign list_of_alumni = list_of_alumni | split:"," | sort | reverse %} <!--most recent members on top-->
+{%- assign alumni = alumni | sort | reverse %}
 
 <div class="section-head"><h2>Former</h2></div>
 <ul class="alumni-list">
-  {%- for alumnus in list_of_alumni -%}
-    {%- assign alumnus_data = alumnus | split: "|" -%}
-    {%- assign current_member = site.members | where:"path", alumnus_data[1] | first -%} <!--pick the member whose path matches the alumnus-->
-    {% include alumnus_row.html %}
+  {%- for key in alumni -%}
+    {%- assign path = key | split: "|" | last -%}
+    {%- assign member = site.members | where: "path", path | first -%}
+    {% include alumnus_row.html member=member %}
   {%- endfor %}
 </ul>

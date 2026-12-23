@@ -15,7 +15,6 @@ body {
     text-align: left;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    /* A Inter traz alternativas mais legíveis em tela para o 1, o l e o I. */
     font-feature-settings: 'cv05' 1, 'cv08' 1;
 }
 
@@ -31,15 +30,12 @@ a:hover, a:focus {
     border-bottom-color: currentColor;
 }
 
-/* Links já visitados só se destacam no conteúdo — em listas de artigos, teses e
-   seminários isso ajuda a retomar a leitura. No menu e no rodapé seria ruído. */
 .prose a:visited,
 .biblist a:visited,
 .seminar-title a:visited {
     color: var(--accent-visited);
 }
 
-/* Foco visível para navegação por teclado */
 a:focus-visible,
 button:focus-visible {
     outline: 2px solid var(--accent);
@@ -52,7 +48,6 @@ h1, h2, h3, h4, h5, h6 {
     font-weight: 600;
     color: var(--text);
     line-height: 1.22;
-    /* Compensa o espaço lateral que a Inter deixa nos títulos grandes. */
     letter-spacing: -0.011em;
     margin: 2rem 0 .75rem;
 }
@@ -66,34 +61,24 @@ p, ul, ol {
     hyphens: auto;
 }
 
-/* Texto corrido: justificado, com hifenização e recuo de primeira linha.
-   O recuo vale para todos os parágrafos, inclusive o primeiro depois de um
-   título — o mesmo comportamento do pacote indentfirst do LaTeX.
-   A hifenização segue o atributo lang do <html> (en-US ou pt-BR). */
 .prose p,
-.prose li,
-.research-line p {
+.prose li {
     text-align: justify;
     text-justify: inter-word;
     -webkit-hyphens: auto;
     hyphens: auto;
 }
 
-/* O recuo vem de --indent-para, em _variables.scss. Usar variável mantém a
-   especificidade baixa, de modo que as exceções abaixo prevalecem. */
-.prose p,
-.research-line p {
+.prose p {
     text-indent: var(--indent-para);
     margin: 0 0 1rem;
 }
 
-/* Sem recuo onde ele atrapalharia a leitura */
 .prose blockquote p,
 .prose li p,
 .prose figcaption,
 .prose table p { text-indent: 0; }
 
-/* Parágrafo colado a uma equação em destaque não reinicia o recuo */
 .prose mjx-container[display="true"] + p { text-indent: 0; }
 
 strong { font-weight: 650; }
@@ -134,6 +119,5 @@ blockquote p { margin: 0; }
 
 .muted { color: var(--text-muted); }
 
-/* Limita a largura de leitura do texto corrido, preservando grades largas */
 .prose { max-width: var(--measure); }
 .prose p, .prose ul, .prose ol { max-width: var(--measure); }

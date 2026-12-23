@@ -1,48 +1,34 @@
-{%- comment -%}
-Nome de autor, com link quando há identificador.
-
-Duas formas de declarar um autor:
-
-  - name: Níckolas de Aguiar Alves      ← avulso; escreva os campos à mão
-    orcid: 0000-0002-0309-735X
-
-  - slug: alves                         ← alguém de _data/members.yml:
-                                          nome e identificadores vêm de lá
-
-A segunda evita redigitar os dados de quem já está no site, e faz com que
-corrigir o ORCID de uma pessoa num lugar corrija em todas as citações. Campos
-escritos junto do `slug` têm precedência, o que permite exceções pontuais.
-{%- endcomment -%}
+{%- comment -%} O autor pode ser escrito por extenso (name, orcid...) ou por slug, o nome do arquivo em _members/. {%- endcomment -%}
 {%- assign a = include.author -%}
-
+{%- assign member = nil -%}
 {%- if a.slug -%}
-  {%- assign known = site.data.members | where: 'slug', a.slug | first -%}
-  {%- if known -%}
-    {%- assign a_name    = a.name    | default: known.name -%}
-    {%- assign a_website = a.website | default: known.website -%}
-    {%- assign a_orcid   = a.orcid   | default: known.orcid -%}
-    {%- assign a_lattes  = a.lattes  | default: known.lattes -%}
-    {%- assign a_inspire = a.inspire | default: known.inspire -%}
-  {%- else -%}
-    {%- comment -%} Slug inexistente: erro visível, não silencioso. {%- endcomment -%}
-    {%- assign a_name = a.name | default: a.slug | prepend: 'Unknown member: ' -%}
-  {%- endif -%}
-{%- else -%}
-  {%- assign a_name    = a.name -%}
-  {%- assign a_website = a.website -%}
-  {%- assign a_orcid   = a.orcid -%}
-  {%- assign a_lattes  = a.lattes -%}
-  {%- assign a_inspire = a.inspire -%}
+  {%- assign member = site.members | where: "slug", a.slug | first -%}
 {%- endif -%}
 
-{%- if a_website -%}
-    <a href="{{ a_website }}" target="_blank" rel="noopener">{{ a_name }}</a>
-{%- elsif a_inspire -%}
-    <a href="https://inspirehep.net/authors/{{ a_inspire }}" target="_blank" rel="noopener">{{ a_name }}</a>
-{%- elsif a_orcid -%}
-    <a href="https://orcid.org/{{ a_orcid }}" target="_blank" rel="noopener">{{ a_name }}</a>
-{%- elsif a_lattes -%}
-    <a href="https://lattes.cnpq.br/{{ a_lattes }}" target="_blank" rel="noopener">{{ a_name }}</a>
+{%- assign name = a.name | default: member.name -%}
+{%- if a.slug and name == nil -%}
+  {%- assign name = "Unknown member: " | append: a.slug -%}
+{%- endif -%}
+
+{%- assign website = a.website | default: member.website -%}
+{%- assign inspire = a.inspire | default: member.inspire -%}
+{%- assign orcid = a.orcid | default: member.orcid -%}
+{%- assign lattes = a.lattes | default: member.lattes -%}
+
+{%- if website -%}
+  {%- assign url = website -%}
+{%- elsif inspire -%}
+  {%- assign url = "https://inspirehep.net/authors/" | append: inspire -%}
+{%- elsif orcid -%}
+  {%- assign url = "https://orcid.org/" | append: orcid -%}
+{%- elsif lattes -%}
+  {%- assign url = "https://lattes.cnpq.br/" | append: lattes -%}
 {%- else -%}
-    {{ a_name }}
+  {%- assign url = nil -%}
+{%- endif -%}
+
+{%- if url -%}
+  <a href="{{ url }}" target="_blank" rel="noopener">{{ name }}</a>
+{%- else -%}
+  {{ name }}
 {%- endif -%}

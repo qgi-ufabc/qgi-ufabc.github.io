@@ -55,8 +55,8 @@ invasão.
 underscore no início de um nome (`_site`, `_data`, `_layouts`) sinaliza "coisa
 do Jekyll", não uma página do site.
 
-**Repetição é resolvida no build, não em tempo de execução.** A lista de
-membros existe uma única vez, em `_data/members.yml`; o Jekyll a percorre e
+**Repetição é resolvida no build, não em tempo de execução.** Os membros
+existem uma única vez, em `_members/`; o Jekyll a percorre e
 escreve o HTML de cada cartão. Você edita um lugar, a página inteira muda.
 
 ---
@@ -105,13 +105,13 @@ sintaxes, e distinguir as duas resolve 90% da leitura:
 | Sintaxe | O que faz | Exemplo |
 |---|---|---|
 | `{{ ... }}` | **imprime** um valor | `{{ page.title }}` |
-| `{% ... %}` | **executa** lógica (não imprime nada) | `{% for m in members %}` |
+| `{% ... %}` | **executa** lógica (não imprime nada) | `{% for m in site.members %}` |
 
 Os comandos que aparecem neste repositório são poucos:
 
 ```liquid
 {% assign t = site.data.strings %}          atribui uma variável
-{% for m in site.data.members %} ... {% endfor %}   itera sobre uma lista
+{% for m in site.members %} ... {% endfor %}        itera sobre uma lista
 {% if page.hero %} ... {% endif %}           condicional
 {% include member_card.html member=m %}      insere um trecho reutilizável
 {{ paper.date | date: "%Y" }}                 aplica um filtro (o "|")
@@ -200,7 +200,6 @@ inválido** — veja [Armadilhas conhecidas](#armadilhas-conhecidas).
 ├── Gemfile / Gemfile.lock   dependências Ruby
 │
 ├── _data/                   ← DADOS: edite aqui, não no HTML
-│   ├── members.yml            todas as pessoas, atuais e egressas
 │   ├── research.yml           as 5 linhas de pesquisa
 │   ├── keywords.yml           vocabulário controlado dos termos-chave
 │   └── strings.yml            rótulos de interface, rotas e títulos
@@ -211,15 +210,15 @@ inválido** — veja [Armadilhas conhecidas](#armadilhas-conhecidas).
 │
 ├── _includes/               ← TRECHOS reutilizáveis (parciais)
 │   ├── member_card.html       um cartão de pessoa
-│   ├── member_status.html     deduz situação a partir das datas
 │   ├── alumnus_row.html       linha compacta de egresso
 │   ├── publication_list.html  publicações agrupadas por ano
-│   ├── keyword_grid.html      nuvem de termos (d3-cloud), com filtro
+│   ├── keyword_grid.html      nuvem de termos, com filtro
 │   ├── include_seminar.html   um item na lista de seminários
+│   ├── recording.html         gravação do seminário, em quadro ou link
 │   ├── bibitem.html           uma referência bibliográfica formatada
 │   ├── source.html            formatação por tipo (artigo, livro, tese...)
 │   ├── authorlist.html        "A, B, and C"
-│   ├── authorname.html        nome com link; resolve `slug` em members.yml
+│   ├── authorname.html        nome com link; resolve `slug` em _members/
 │   ├── journaldata.html       revista, volume, número, páginas
 │   ├── eprintdata.html        arXiv, INSPIRE, estado da publicação
 │   ├── pubstate.html          "In preparation", "Forthcoming" etc.
@@ -234,13 +233,14 @@ inválido** — veja [Armadilhas conhecidas](#armadilhas-conhecidas).
 │   ├── layout/_navigation.scss  cabeçalho, menu e alternador de tema
 │   └── layout/_components.scss  apresentação, membros, publicações, ensino
 │
+├── _members/                ← COLEÇÃO: um arquivo por pessoa (sem página própria)
 ├── _seminars/               ← COLEÇÃO: um arquivo por seminário (tem página)
 ├── _bibliography/           ← COLEÇÃO: referências (sem página própria)
 ├── _suggestions/            ← COLEÇÃO: leituras sugeridas (sem página própria)
 │
 ├── assets/
 │   ├── css/main.scss          ponto de entrada dos estilos
-│   ├── js/d3.layout.cloud.js  d3-cloud, cópia local (sem CDN)
+│   ├── js/d3.layout.cloud.js  d3-cloud, não é mais usado
 │   ├── fonts/                 .otf da Montserrat (legado)
 │   └── img/
 │       ├── banner-home.jpg    foto ao lado da apresentação na home
@@ -309,11 +309,11 @@ Trechos reutilizáveis em `_includes/`, inseridos com `{% include %}` e capazes
 de receber parâmetros:
 
 ```liquid
-{% include member_card.html member=m lang='pt' %}
+{% include member_card.html member=m role=r %}
 ```
 
 Dentro do include, os parâmetros chegam com o prefixo `include.`:
-`include.member`, `include.lang`. Fora disso, um include vê as mesmas variáveis
+`include.member`, `include.role`. Fora disso, um include vê as mesmas variáveis
 globais que a página (`site`, `page`).
 
 É aqui que vive a máquina de citações herdada do repositório original:
@@ -325,7 +325,7 @@ novo tipo de referência é acrescentar um `when` naquele `case`.
 
 Duas formas de guardar conjuntos de itens, com uma diferença decisiva:
 
-**Coleções** (`_seminars/`, `_bibliography/`, `_suggestions/`) — um **arquivo
+**Coleções** (`_seminars/`, `_members/`, `_bibliography/`, `_suggestions/`) — um **arquivo
 por item**, com front matter e, opcionalmente, corpo em Markdown. Declaradas no
 `_config.yml`:
 
@@ -341,11 +341,11 @@ Em Liquid, acessa-se com `site.seminars`, `site.bibliography`. Use coleções
 quando cada item for volumoso ou precisar de página própria.
 
 **Arquivos de dados** (`_data/*.yml`) — uma **lista dentro de um só arquivo**,
-sem páginas. Acessa-se com `site.data.members`, `site.data.strings`. Use quando os
+sem páginas. Acessa-se com `site.data.keywords`, `site.data.strings`. Use quando os
 itens forem curtos e você quiser editar todos de uma vez.
 
-Neste site: seminários são coleção (têm página, resumo longo); membros são
-dados (oito entradas curtas, mais prático num arquivo).
+Neste site: seminários, membros e referências são coleções; os termos-chave e os
+textos de interface são dados.
 
 ---
 
@@ -376,6 +376,7 @@ speaker:
 language: English
 bibliography:
     - danielson2022BlackHolesDecoherenceQuantumSuperpositions
+recording: https://drive.google.com/file/d/ID/view   # opcional
 ---
 Resumo em Markdown. Matemática com $...$ e $$...$$.
 ```
@@ -383,6 +384,10 @@ Resumo em Markdown. Matemática com $...$ e $$...$$.
 Cada chave em `bibliography` é o **nome do arquivo** correspondente em
 `_bibliography/`, sem o `.md`. Sem correspondência, a página exibe
 "Missing entry" em vez de falhar o build — erro visível, e de propósito.
+
+Com `recording`, a página ganha a gravação. Um vídeo do Google Drive roda ali
+mesmo; qualquer outro endereço aparece só como link. O arquivo no Drive precisa
+estar compartilhado com "qualquer pessoa com o link".
 
 O seminário aparece automaticamente em "Próximos" ou "Anteriores" conforme a
 data comparada ao momento do build. Como `future: true` está no `_config.yml`,
@@ -470,32 +475,21 @@ Um termo sem nenhum trabalho não entra na nuvem, e uma publicação sem
 `keywords` simplesmente não aparece — nada quebra nos dois casos.
 
 **Como está montado.** O Liquid não gera SVG: ele emite os dados num
-`<script type="application/json">` e o posicionamento fica com
-[d3-cloud](https://github.com/jasondavies/d3-cloud), o layout de Jason Davies —
-o mesmo do exemplo do Observable.
+`<script type="application/json">` e o script de `_includes/keyword_grid.html`
+desenha as palavras. Cada uma é medida já na tela, com a fonte real, e vai para o
+primeiro espaço livre numa espiral a partir do centro. A altura cresce até caber
+tudo, e o desenho é sempre o mesmo para a mesma largura de tela.
 
-**O d3 não é carregado.** O build do d3-cloud já embute o `d3-dispatch` e não
-referencia o d3 em lugar nenhum; as poucas coisas que o d3 fazia aqui — máximo,
-escala e criação de elementos SVG — estão escritas à mão. Isso troca ~290 KB por
-**15 KB**, num arquivo só.
-
-O arquivo é **servido pelo próprio site**, em `assets/js/d3.layout.cloud.js`.
-Para atualizar:
-
-```bash
-npm pack d3-cloud@<versão>
-tar xzf d3-cloud-<versão>.tgz
-cp package/build/d3.layout.cloud.js assets/js/
-```
-
-Preserve o cabeçalho de comentário do arquivo, que registra versão, licença e
-esta instrução.
+Antes o posicionamento era do
+[d3-cloud](https://github.com/jasondavies/d3-cloud). Ele media as palavras com
+fonte e peso diferentes dos exibidos, o que causava sobreposições, e descartava
+as que não cabiam. O arquivo `assets/js/d3.layout.cloud.js` não é mais carregado.
 
 Dois detalhes do comportamento:
 
 O tamanho segue uma escala de **raiz quadrada**, não linear — com contagens de 1
-a 10, a linear faria os termos raros sumirem. A faixa vai de 15px a 54px, e a
-opacidade também cresce com a frequência.
+a 10, a linear faria os termos raros sumirem. A faixa vai de 13px a 42px
+(menos em telas estreitas), e a opacidade também cresce com a frequência.
 
 Sem JavaScript aparece no lugar uma **lista de termos com as contagens**, que
 também é a rota de navegação por teclado. Ela existe sempre no HTML; o script a
@@ -527,90 +521,51 @@ O seletor **só aparece se houver JavaScript**: ele nasce com o atributo
 `hidden`, removido pelo script. Sem JS, o visitante vê a lista completa, que
 continua perfeitamente legível — nenhum conteúdo depende do script para existir.
 
-Para acrescentar um tipo, ponha o botão em `_includes/publication_list.html` com
+Para acrescentar um tipo, inclua-o na lista `filters` de `_includes/publication_list.html`, com
 `data-filter` igual ao valor que aparecerá em `data-type`, e o rótulo em
-`_data/strings.yml` sob `ui:`.
+`_data/strings.yml` sob `filters:`.
 
-### Membros: um nome nunca é apagado
+### Adicionar ou atualizar um membro
 
-Este é o ponto mais importante do `_data/members.yml`, e vale entender antes de
-editar qualquer coisa.
-
-Em vez de gravar um estado — *"fulano é doutorando"* —, cada pessoa carrega uma
-**lista de passagens datadas** pelo grupo. O site deduz o resto: quem está aqui
-hoje, há quanto tempo, quando defendeu, e em que ordem as coisas aconteceram.
+Cada pessoa tem um arquivo em `_members/`. O nome do arquivo é o `slug` dela:
 
 ```yaml
-- slug: alves
-  name: Níckolas de Aguiar Alves
-  lattes: '4933609438452718'
-  orcid: 0000-0002-0309-735X
-  website: https://aguiaralves.com
-  roles:
-    - type: msc
-      start: '2021-02'
-      end: '2023-04'
-      funding: FAPESP
-    - type: phd            # sem `end`: vínculo em curso
-      start: '2023-09'
-      funding: CAPES
-  blurb: Uma ou duas frases sobre a pesquisa.
+---
+name: Níckolas de Aguiar Alves
+initials: NAA                  # opcional
+lattes: '4933609438452718'     # opcionais: lattes, orcid, inspire, website
+roles:
+  - type: msc
+    start: 2021-02-01
+    end: 2023-04-28
+    funding: FAPESP
+  - type: phd                  # sem `end`: vínculo em curso
+    start: 2023-09-01
+    funding: FAPESP
+---
+Uma ou duas frases sobre a pesquisa.
 ```
 
-**A ausência de `end` é o que define quem está no grupo.** Quando alguém
-defende, você acrescenta a data de término — e a pessoa migra sozinha da seção
-*Current members* para *Alumni*, sem que ninguém precise apagar nada nem mover
-blocos de arquivo. O registro histórico fica intacto, e quem fez mestrado e
-doutorado aqui aparece com as duas passagens.
+Quem tem um vínculo sem `end` aparece em *Current*. Quando a pessoa sai,
+acrescente a data de término: ela passa sozinha para *Former*. Não apague o
+arquivo. `now:` (com `where`, `role` e `url`) registra para onde a pessoa foi.
 
-Consequências práticas de guardar datas em vez de rótulos:
-
-O "since" do cartão é o ano da **primeira** passagem, não da atual. Níckolas
-entrou em 2021 para o mestrado e hoje é doutorando: o site diz "PhD student ·
-since 2021", que é a informação certa sobre há quanto tempo ele está no grupo.
-
-Nada precisa ser recalculado à mão quando o tempo passa. A lógica está em
-`_includes/member_status.html`, que não imprime nada — só define variáveis que
-o cartão e a linha de egresso consomem.
-
-**Campos.** `type` aceita `pi`, `postdoc`, `phd`, `msc` e `undergrad`, com
-rótulos em `_data/strings.yml` (`roles:` para a forma longa, `degrees:` para a
-curta usada nos egressos). `start` e `end` são **texto entre aspas**, no
-formato `'AAAA'` ou `'AAAA-MM'` — sem aspas o YAML converteria em data e o
-`slice` do ano deixaria de funcionar. `institution` só aparece quando difere da
-UFABC; `funding` e `note` são opcionais.
-
-**Ordem na página.** A separação entre atuais e egressos é automática; a ordem
-*dentro* de cada bloco é a ordem do arquivo. É deliberado: ordenar por data em
-Liquid exigiria contorções, e a ordem manual permite decidir quem aparece
-primeiro.
-
-Fotos vão em `assets/img/members/<slug>.jpg`, quadradas, ao menos 400×400.
-Quem não tiver foto aparece com as iniciais — nada quebra.
-
-Para criar um nível novo, acrescente o rótulo em `_data/strings.yml` sob
-`roles:` **e** sob `degrees:`. Nenhuma outra mudança é necessária: a página não
-conhece a lista de níveis.
+`type` aceita `pi`, `postdoc`, `phd`, `msc` e `bsc`, com rótulos em
+`_data/strings.yml`. Para mostrar uma foto, ponha o arquivo em
+`assets/img/members/` e o nome dele no campo `photo`. Sem foto, aparecem as
+iniciais.
 
 ### Autores por slug
 
-Quem está em `_data/members.yml` não precisa ser redigitado nas referências.
-Em vez de repetir nome e identificadores, passe o slug:
+Nas referências, quem tem arquivo em `_members/` pode ser citado pelo slug:
 
 ```yaml
 author:
-    - slug: alves               # nome, ORCID e site vêm de members.yml
-    - slug: landulfo
+    - slug: aguiaralves          # nome e links vêm de _members/aguiaralves.md
     - name: George E. A. Matsas  # quem é de fora continua escrito à mão
 ```
 
-As duas formas convivem na mesma lista, e vale para `author`, `advisor`,
-`instructor` e `speaker`. Campos escritos ao lado do `slug` têm precedência,
-o que permite exceções pontuais.
-
-O ganho é manutenção: corrigir o ORCID de alguém em `members.yml` corrige em
-todas as citações do site de uma vez. Um slug inexistente aparece como
-"Unknown member: xxx" na página — erro visível, não silencioso.
+Um slug inexistente aparece como "Unknown member: xxx" na página.
 
 ### Editar as linhas de pesquisa
 
@@ -1022,7 +977,7 @@ leia a primeira mensagem, não a última.
 | **layout** | Molde de página inteira, com `{{ content }}` no meio |
 | **include** | Trecho reutilizável de template, com parâmetros |
 | **coleção** | Conjunto de itens, um arquivo cada (`_seminars/`) |
-| **arquivo de dados** | Lista num único YAML (`_data/members.yml`) |
+| **arquivo de dados** | Lista num único YAML (`_data/keywords.yml`) |
 | **gem** | Pacote Ruby |
 | **Bundler** | Gerenciador de gems; `bundle exec` usa as versões travadas |
 | **SCSS** | CSS estendido, compilado no build |

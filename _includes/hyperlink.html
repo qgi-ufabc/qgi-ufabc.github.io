@@ -1,3 +1,4 @@
+{%- comment -%} Define link_open e link_close, usados em source.html. {%- endcomment -%}
 {%- assign s = include.source -%}
 {%- if s.doi -%}
     {%- assign link = "https://doi.org/" | append: s.doi -%}
@@ -5,8 +6,14 @@
     {%- assign link = "https://hdl.handle.net/" | append: s.hdl -%}
 {%- elsif s.imdb -%}
     {%- assign link = "https://www.imdb.com/title/" | append: s.imdb -%}
-{%- elsif s.src -%}
-    {%- assign link = s.src -%}
 {%- else -%}
-    {%- assign link = nil -%}
+    {%- assign link = s.src -%}
+{%- endif -%}
+
+{%- if link -%}
+    {%- capture link_open -%}<a href="{{ link }}" target="_blank" rel="noopener">{%- endcapture -%}
+    {%- assign link_close = "</a>" -%}
+{%- else -%}
+    {%- assign link_open = "" -%}
+    {%- assign link_close = "" -%}
 {%- endif -%}

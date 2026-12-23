@@ -1,6 +1,4 @@
-/* Paleta em custom properties: o alternador de tema troca apenas o valor,
-   sem recompilar nada. Claro é o padrão; escuro entra com [data-theme="dark"]
-   no <html>, definido pelo botão ou pela preferência do sistema. */
+/* Cores, fontes e medidas. O tema escuro troca apenas as cores. */
 
 :root {
     --bg: #ffffff;
@@ -20,17 +18,6 @@
     --header-bg: rgba(255, 255, 255, 0.93);
     --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 
-    /* Tipografia
-     *
-     * Uma única família, com pesos reais. O esquema anterior tinha uma família
-     * por peso ('MontserratLight', 'MontserratSemiBold'…) porque cada arquivo
-     * .otf era declarado separadamente; a Inter é fonte variável, então basta
-     * pedir font-weight.
-     *
-     * Para voltar à Montserrat, que continua declarada em _fonts.scss e
-     * versionada em assets/fonts/, troque a linha abaixo por:
-     *   --font-sans: 'MontserratRegular', 'Helvetica Neue', Helvetica, sans-serif;
-     * e remova o <link> do Google Fonts em _layouts/default.html. */
     --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto,
                  'Helvetica Neue', Arial, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -38,16 +25,10 @@
     --base-size: 16.5px;
     --line-height: 1.62;
 
-    /* Recuo de primeira linha do texto corrido. Zero por convenção da
-       tipografia anglo-saxã na web, em que parágrafos são separados por
-       espaço vertical e não por recuo. */
     --indent-para: 0;
 
-    /* Medidas */
     --measure: 46rem;
-    /* largura confortável de leitura */
     --wide: 72rem;
-    /* largura da barra e das grades */
 }
 
 :root[data-theme="dark"] {

@@ -1,9 +1,3 @@
-{%- comment -%}
-Formata a data de um seminário. Datas futuras mostram hora e fuso; datas
-passadas mostram apenas o dia.
-
-Parâmetros: date (obrigatório), lang (idioma em que a palestra será dada)
-{%- endcomment -%}
 {%- assign t = site.data.strings -%}
 
 {%- if include.date > site.time -%}
