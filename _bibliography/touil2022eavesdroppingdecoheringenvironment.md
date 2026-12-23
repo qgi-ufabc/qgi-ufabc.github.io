@@ -1,7 +1,11 @@
 ---
 type: article
 author:
-    - name: 
+    - name: Akram Touil
+    - name: Bin Yan
+    - name: Davide Girolami
+    - name: Sebastian Deffner
+    - name: Wojciech Hubert Zurek
 title: "Eavesdropping on the Decohering Environment: Quantum Darwinism, Amplification, and the Origin of Objective Classical Reality"
 journal: Physical Review Letters
 volume: '128'

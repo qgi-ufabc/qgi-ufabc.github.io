@@ -1,0 +1,15 @@
+{%- comment -%} Gravação do seminário: vídeos do Google Drive rodam na página; outros endereços viram só link. {%- endcomment -%}
+{%- assign t = site.data.strings -%}
+{%- assign src = include.src -%}
+<section class="refs">
+  <h2>{{ t.ui.recording }}</h2>
+  {%- if src contains "drive.google.com/file/d/" %}
+  {%- assign id = src | split: "/file/d/" | last | split: "/" | first | split: "?" | first %}
+  <div class="video">
+    <iframe src="https://drive.google.com/file/d/{{ id }}/preview"
+            title="{{ t.ui.recording }}: {{ include.title | strip_html | escape }}"
+            loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+  </div>
+  {%- endif %}
+  <p class="video-link"><a href="{{ src }}" target="_blank" rel="noopener">{{ t.ui.watch_recording }}</a></p>
+</section>
