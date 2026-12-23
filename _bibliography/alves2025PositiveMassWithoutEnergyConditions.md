@@ -2,7 +2,7 @@
 group: true
 type: article
 author:
-    - slug: alves
+    - slug: aguiaralves
     - slug: landulfo
     - name: Bruno Arderucio Costa
 title: Positive mass in general relativity without energy conditions
