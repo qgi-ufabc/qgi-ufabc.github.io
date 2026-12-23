@@ -9,6 +9,6 @@ now:
 roles:
   - type: phd
     start: 2019-09-01
-    end: 2024-05-01
+    end: 2024-05-06
     funding: FAPESP
 ---
