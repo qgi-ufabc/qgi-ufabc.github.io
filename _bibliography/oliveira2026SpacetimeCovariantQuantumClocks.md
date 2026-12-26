@@ -9,7 +9,7 @@ journal: Physical Review D
 volume: '113'
 pages: '045018'
 date: 2026-01-01
-# DOI não localizado — a entrada aparece sem link. Preencha se souber.
+doi: 10.1103/qr48-3stt
 keywords:
     - quantum-clocks
     - rqi

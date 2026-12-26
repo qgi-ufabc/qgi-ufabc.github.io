@@ -11,7 +11,7 @@ journal: International Journal of Modern Physics D
 volume: '27'
 pages: '1843008'
 date: 2018-01-01
-# DOI não localizado — a entrada aparece sem link. Preencha se souber.
+doi: 10.1142/S0218271818430083
 keywords:
     - unruh
     - acceleration-radiation

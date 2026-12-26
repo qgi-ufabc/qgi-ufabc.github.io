@@ -3,7 +3,7 @@ group: true
 type: article
 title: Null infinity as a Killing horizon
 author:
-    - slug: alves
+    - slug: aguiaralves
     - slug: landulfo
 journal: Physical Review D
 volume: '112'

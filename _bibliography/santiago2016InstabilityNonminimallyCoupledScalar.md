@@ -4,6 +4,7 @@ type: article
 author:
     - slug: santiago
     - slug: landulfo
+    - name: William C. C. Lima
     - name: George E. A. Matsas
     - name: Raissa F. P. Mendes
     - name: Daniel A. T. Vanzella

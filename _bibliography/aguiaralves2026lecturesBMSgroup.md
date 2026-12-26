@@ -3,12 +3,15 @@ group: true
 type: article
 title: Lectures on the Bondi–Metzner–Sachs group and related topics in infrared physics
 author:
-    - slug: alves
+    - slug: aguiaralves
 journal: The European Physical Journal C. Particles and Fields
-date: 2026-01-01
+volume: '86'
+number: '5'
+pages: '507'
+date: 2026-05-11
+doi: 10.1140/epjc/s10052-025-15091-z
 arxiv: '2504.12521'
 arxivclass: 'gr-qc'
-pubstate: forthcoming
 keywords:
     - bms
     - asymptotic-symmetries

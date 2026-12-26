@@ -1,6 +1,3 @@
-# O tema jekyll-theme-midnight foi removido: o site agora traz o próprio CSS
-# em _sass/, com tema claro e alternador de modo escuro.
-
 title: QGI — Quantum Gravitation and Information
 description: >-
   Research group on quantum gravitation and information at the Federal
@@ -13,7 +10,6 @@ github:
 future: true
 timezone: America/Sao_Paulo
 
-# Dados institucionais usados nas páginas e no rodapé
 email: andre.landulfo@ufabc.edu.br
 institution: Universidade Federal do ABC
 institution_short: UFABC
@@ -49,6 +45,6 @@ exclude:
   - Gemfile.lock
   - Gemfile.lock.bak-github-pages
   - README.md
-  - assets/img/members/README.md   # instruções internas, não é página do site
+  - assets/img/members/README.md
   - vendor
   - .vscode

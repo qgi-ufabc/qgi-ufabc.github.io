@@ -1,14 +1,8 @@
-# Textos de interface e rotas do site, num único lugar.
-# Uso nos templates:  {% assign t = site.data.strings %}  →  {{ t.nav.members }}
-#
-# O site já foi bilíngue (inglês e português). O suporte a português foi
-# removido; se um dia voltar, o caminho é reintroduzir um nível de idioma
-# no topo deste arquivo e um campo `lang` no front matter das páginas.
+# Textos de interface e endereços das páginas. Nos moldes: site.data.strings
 
 locale: en-US
 site_title: Quantum Gravitation and Information
 site_short: QGI
-tagline: Federal University of ABC · Santo André, Brazil
 
 paths:
   home: /
@@ -32,8 +26,6 @@ nav:
   suggestions: Suggestions
   join: How to Join
 
-# Rótulo por vínculo. `roles` descreve a pessoa; `degrees` é a forma curta
-# usada nos egressos, ao lado dos anos.
 roles:
   pi: PI
   postdoc: Postdoc
@@ -41,6 +33,7 @@ roles:
   msc: MSc candidate
   bsc: BSc candidate
 
+# Forma curta, usada na lista de ex-membros
 degrees:
   pi: Coordination
   postdoc: Postdoc
@@ -48,13 +41,11 @@ degrees:
   msc: MSc
   bsc: BSc
 
-# Níveis de tese, usados por _includes/source.html no type: thesis
 thesis:
   phd: PhD dissertation
   masters: MSc thesis
   bsc: BSc monograph
 
-# Estados de publicação, usados por _includes/pubstate.html
 pubstate:
   inpreparation: In preparation
   submitted: Submitted
@@ -68,22 +59,17 @@ ui:
   recent_seminars: Recent seminars
   all_seminars: See all seminars
   no_seminars: No seminars scheduled at the moment.
+  recording: Recording
+  watch_recording: Watch in a new tab
   supported_by: Supported by
   theme_toggle: Toggle dark mode
-  lattes: Lattes
-  website: Website
   presented_in: to be presented in
   advised_by: Advised by
-  # Seletor de tipo na página de publicações
-  filter_all: All
-  filter_articles: Articles
-  filter_theses: Theses
-  filter_dissertations: Dissertations
-  filter_monographs: Monographs
-  filter_empty: Nothing of this type yet.
-  # Página de membros
-  current_members: Current members
-  alumni: Alumni
-  since: since
-  no_members: Nobody listed yet.
-  now_at: Now at
+
+filters:
+  all: All
+  article: Articles
+  phd: Theses
+  masters: Dissertations
+  undergrad: Monographs
+  empty: Nothing of this type yet.

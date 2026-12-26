@@ -13,7 +13,6 @@
     border-bottom: 1px solid var(--border);
 }
 
-/* Cabeçalho de destaque da home */
 .hero {
     padding: 1.5rem 0 2.25rem;
     border-bottom: 1px solid var(--border);
@@ -36,9 +35,6 @@
     color: var(--text-muted);
 }
 
-/* Apresentação da home: texto à esquerda, foto pequena à direita. No mobile a
-   grade colapsa para uma coluna e o texto vem primeiro, por já estar antes no
-   HTML. */
 .about {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 17rem;
@@ -46,7 +42,7 @@
     align-items: start;
 }
 
-.about-text { max-width: none; }   /* a largura é dada pela coluna da grade */
+.about-text { max-width: none; }
 
 .about-figure {
     margin: .4rem 0 0;
@@ -155,8 +151,6 @@
 
 /* ---------- Egressos ---------- */
 
-/* Lista compacta: quem saiu continua registrado sem ocupar o espaço visual de
-   quem está no grupo hoje. */
 .alumni-list {
     list-style: none;
     margin: 0;
@@ -177,15 +171,11 @@
 
 .alumnus-name { font-size: .95rem; }
 
-/* Para onde a pessoa foi, quando registrado em `now:`. */
 .alumnus-now {
     font-size: .82rem;
     color: var(--text-muted);
 }
 
-/* O azul da linha fica reservado ao nome da pessoa, que é o assunto da linha.
-   O destino é destacado por peso e contraste, não por cor — mesmo tratamento
-   com ou sem link, para as duas formas não parecerem coisas diferentes. */
 .alumnus-now a,
 .alumnus-where {
     color: var(--text);
@@ -199,9 +189,6 @@
     text-decoration: underline;
 }
 
-/* `margin-left: auto` no elemento da direita empurra os anos para a margem,
-   exista ou não o destino no meio — mais robusto que pôr `margin-right: auto`
-   no elemento anterior, que varia. */
 .alumnus-roles {
     font-size: .8rem;
     color: var(--text-faint);
@@ -213,19 +200,6 @@
     .alumnus-roles { white-space: normal; margin-left: 0; }
     .alumnus-now { flex-basis: 100%; }
 }
-
-/* ---------- Pesquisa ---------- */
-
-.research-line {
-    padding-bottom: 1.75rem;
-    margin-bottom: 1.75rem;
-    border-bottom: 1px solid var(--border);
-    max-width: var(--measure);
-}
-
-.research-line:last-child { border-bottom: 0; }
-
-.research-line h2 { margin-top: 0; }
 
 /* ---------- Seminários ---------- */
 
@@ -262,7 +236,6 @@
     hyphens: auto;
 }
 
-/* Resumos não levam recuo: são trechos curtos, não texto corrido */
 .seminar-abstract p { text-indent: 0; }
 
 .seminar .prose { margin-top: 1.5rem; }
@@ -278,6 +251,22 @@
     padding-bottom: .45rem;
 }
 
+.video {
+    aspect-ratio: 16 / 9;
+    max-width: var(--measure);
+}
+
+.video iframe {
+    margin: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+
+.video-link { margin: .6rem 0 0; font-size: .85rem; }
+
 .backlink { margin-top: 3rem; font-size: .85rem; }
 
 /* ---------- Nuvem de termos-chave ---------- */
@@ -286,7 +275,6 @@
 
 .kw-cloud {
     margin-bottom: 1.25rem;
-    /* Reserva altura antes do layout do d3-cloud terminar, evitando o salto. */
     min-height: 280px;
 }
 
@@ -315,7 +303,6 @@
 
 .kw-word.is-dimmed { opacity: .2 !important; }
 
-/* Lista textual: é o que aparece sem JavaScript. */
 .kw-fallback {
     list-style: none;
     margin: 0 0 1.25rem;
@@ -369,23 +356,8 @@
 
 .kw-results { max-width: var(--measure); }
 
-/* Só para leitores de tela */
-.sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-}
-
 /* ---------- Publicações ---------- */
 
-/* Seletor de tipo. Fica oculto até o JS habilitá-lo: sem script, a lista
-   completa continua visível e legível. */
 .pub-filter {
     display: flex;
     flex-wrap: wrap;

@@ -1,122 +1,60 @@
 {%- assign s = include.source -%}
-
-{%- assign _tt = site.data.strings -%}
+{%- assign t = site.data.strings -%}
+{%- assign year = s.date | date: "%Y" -%}
+{%- include hyperlink.html source=s -%}
 
 {%- case s.type -%}
 
 {%- when "book" -%}
-  {%- include hyperlink.html source=s -%}
-  {%- if link -%}
-    <em><a href="{{ link }}" target="_blank" rel="noopener">{{ s.title }}</a></em>
-  {%- else -%}
-    <em>{{ s.title }}</em>
+  <em>{{ link_open }}{{ s.title }}{{ link_close }}</em>
+  {%- if s.editor -%}
+    , ed{% if s.editor.size > 1 %}s{% endif %}. {% include authorlist.html authorlist=s.editor -%}
   {%- endif -%}
-  {%- if s.editor %}
-    {%- if s.editor.size==1 -%}
-      , ed. {% include authorlist.html authorlist=entry.editor -%}
-    {%- else -%}
-      , eds. {% include authorlist.html authorlist=entry.editor -%}
-    {%- endif -%} 
-  {%- endif -%}
-  {%- if s.publisher %}
-     ({{ s.publisher }}: {{ s.location }}, {{ s.date | date: "%Y" }})
-  {%- endif -%}. {% include eprintdata.html source=s %}
+  {%- if s.publisher %} ({{ s.publisher }}: {{ s.location }}, {{ year }}){% endif -%}
+  . {% include eprintdata.html source=s %}
 
 {%- when "article" -%}
-  {%- unless s.notitle -%}
-  “{{ s.title }}”.
-  {%- endunless -%}
-  {% if s.journal -%}
-    {%- include hyperlink.html source=s -%}
-    {%- if link -%}
-      <a href="{{ link }}" target="_blank" rel="noopener">{% include journaldata.html source=s %}</a>.
-    {%- else -%}
-      {% include journaldata.html source=s %}.
-    {%- endif -%}
-  {%- endif -%}
+  {%- unless s.notitle -%}“{{ s.title }}”.{% endunless %}
+  {%- if s.journal -%}
+    {{ link_open }}{% include journaldata.html source=s %}{{ link_close }}.
+  {%- endif %}
   {% include eprintdata.html source=s %}
 
 {%- when "incollection" or "inbook" -%}
-  {%- unless s.notitle -%}
-    “{{ s.title }}”. 
-  {% endunless -%}
-  In 
-  {% include hyperlink.html source=s -%}
-  {%- if link -%}
-    <em><a href="{{ link }}" target="_blank" rel="noopener">{{ s.booktitle }}</a></em>
-  {%- else -%}
-    <em>{{ s.booktitle }}</em>
-  {%- endif -%}
+  {%- unless s.notitle -%}“{{ s.title }}”. {% endunless -%}
+  In <em>{{ link_open }}{{ s.booktitle }}{{ link_close }}</em>
   {%- if s.editor -%}
-    {%- if s.editor.size == 1 -%}
-      , ed. {% include authorlist.html authorlist=s.editor -%}
-    {%- else -%}
-      , eds. {% include authorlist.html authorlist=s.editor -%}
-    {%- endif -%}
+    , ed{% if s.editor.size > 1 %}s{% endif %}. {% include authorlist.html authorlist=s.editor -%}
   {%- endif -%}
-  {%- if s.pages -%}
-    , {{ s.pages }}
-  {%- endif -%}
-  {%- if s.publisher %}
-     ({{ s.publisher }}: {{ s.location }}, {{ s.date | date: "%Y" }})
-  {%- endif -%}.
-  {% include eprintdata.html source=s %}
-
+  {%- if s.pages -%}, {{ s.pages }}{%- endif -%}
+  {%- if s.publisher %} ({{ s.publisher }}: {{ s.location }}, {{ year }}){% endif -%}
+  . {% include eprintdata.html source=s %}
 
 {%- when "thesis" -%}
-  {%- include hyperlink.html source=s -%}
-  {%- if link -%}
-    “<a href="{{ link }}" target="_blank" rel="noopener">{{ s.title }}</a>”.
-  {%- else -%}
-    “{{ s.title }}”.
-  {%- endif -%}
-  {%- comment -%}
-    O nível vem de `thesis_level` (phd|masters|undergrad), com rótulo em
-    _data/strings.yml. `thesistype`, em texto livre, continua funcionando para
-    entradas de terceiros.
-  {%- endcomment -%}
-  {%- if s.thesis_level %}
-     {{ _tt.thesis[s.thesis_level] }}.
-  {%- elsif s.thesistype %}
-     {{ s.thesistype }}.
+  “{{ link_open }}{{ s.title }}{{ link_close }}”.
+  {%- if s.thesis_level %} {{ t.thesis[s.thesis_level] }}.
+  {%- elsif s.thesistype %} {{ s.thesistype }}.
   {%- endif %}
-   {{ s.location }}: {{ s.institution }}, {{ s.date | date: "%Y" }}.
-  {%- if s.advisor %} {{ _tt.ui.advised_by }} {% include authorlist.html authorlist=s.advisor %}.{% endif %}
+  {{ s.location }}: {{ s.institution }}, {{ year }}.
+  {%- if s.advisor %} {{ t.ui.advised_by }} {% include authorlist.html authorlist=s.advisor %}.{% endif %}
   {% include eprintdata.html source=s %}
 
 {%- when "unpublished" -%}
-  {%- include hyperlink.html source=s -%}
-  {%- if link -%}
-    “<a href="{{ link }}" target="_blank" rel="noopener">{{ s.title }}</a>”.
-  {%- else -%}
-    “{{ s.title }}”.
-  {%- endif %}
-   {{ s.date | date: "%Y" }}. {% include eprintdata.html source=s %}
+  “{{ link_open }}{{ s.title }}{{ link_close }}”. {{ year }}. {% include eprintdata.html source=s %}
 
 {%- when "tv" -%}
-  {%- include hyperlink.html source=s -%}
-  {%- if link -%}
-    <a href="{{ link }}" target="_blank" rel="noopener"><em>{{ s.series }}</em>{%- if s.season and s.episode -%}, S{{ s.season | prepend: "0" | slice: -2, 2 }}E{{ s.episode | prepend: "0" | slice: -2, 2 }}{%- endif -%}{%- if s.title -%}: “{{ s.title }}”{%- endif -%}{%- if s.date %} ({{ s.date | date: "%Y" }}){%- endif -%}</a>.
-  {%- else -%}
-    <em>{{ s.series }}</em>{%- if s.season and s.episode -%}, S{{ s.season | prepend: "0" | slice: -2, 2 }}E{{ s.episode | prepend: "0" | slice: -2, 2 }}{%- endif -%}{%- if s.title -%}: “{{ s.title }}”{%- endif -%}{%- if s.date %} ({{ s.date | date: "%Y" }}){%- endif -%}.
-  {%- endif -%}
+  {{ link_open }}<em>{{ s.series }}</em>
+  {%- if s.season and s.episode -%}, S{{ s.season | prepend: "0" | slice: -2, 2 }}E{{ s.episode | prepend: "0" | slice: -2, 2 }}{%- endif -%}
+  {%- if s.title -%}: “{{ s.title }}”{%- endif -%}
+  {%- if s.date %} ({{ year }}){%- endif -%}
+  {{ link_close }}.
 
 {%- when "movie" -%}
-  {%- include hyperlink.html source=s -%}
-  {%- if link -%}
-    <a href="{{ link }}" target="_blank" rel="noopener"><em>{{ s.title }}</em>{%- if s.date %} ({{ s.date | date: "%Y" }}){%- endif -%}</a>.
-  {%- else -%}
-    <em>{{ s.title }}</em>{%- if s.date %} ({{ s.date | date: "%Y" }}){%- endif -%}.
-  {%- endif -%}
+  {{ link_open }}<em>{{ s.title }}</em>{% if s.date %} ({{ year }}){% endif %}{{ link_close }}.
 
 {%- when "omit" -%}
 
 {%- else -%}
-  {%- include hyperlink.html source=s -%}
-  {%- if link -%}
-    <a href="{{ link }}" target="_blank" rel="noopener">{{ s.title }}{%- if s.date %} ({{ s.date | date: "%Y" }}){%- endif -%}</a>.
-  {%- else -%}
-    {{ s.title }}{%- if s.date %} ({{ s.date | date: "%Y" }}){%- endif -%}.
-  {%- endif -%}
+  {{ link_open }}{{ s.title }}{% if s.date %} ({{ year }}){% endif %}{{ link_close }}.
 
 {%- endcase -%}
